@@ -1,0 +1,2581 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>放晴信箋 · 給妳的專屬溫柔手札</title>
+  <meta name="description" content="一封日系水彩繪本風格的專屬放晴信箋：輕點揉散心裡的小烏雲，聽聽真誠的道歉與心意，並領取屬於妳的溫柔補償兌換券。" />
+  <style>
+    :root {
+      --paper: #fdfbf7;
+      --paper-card: rgba(255, 253, 250, 0.84);
+      --paper-solid: #fffdfa;
+      --ink: #38413c;
+      --ink-soft: #5f6c64;
+      --ink-muted: #8a968e;
+      --sage: #6f947d;
+      --sage-deep: #557963;
+      --sage-pale: #e4efe7;
+      --blush: #dfa1a1;
+      --blush-deep: #b86c6c;
+      --blush-pale: #f8e7e5;
+      --rain-sky: #dfe8ee;
+      --rain-mist: #e9eff2;
+      --sun-cream: #fcf5e8;
+      --line: rgba(124, 140, 130, 0.22);
+      --line-strong: rgba(111, 148, 125, 0.38);
+      --shadow-soft: 0 14px 38px rgba(74, 90, 80, 0.09);
+      --shadow-card: 0 8px 26px rgba(84, 96, 88, 0.08);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-pill: 999px;
+      --font-serif: "Noto Serif TC", "Songti TC", "PMingLiU", "Iowan Old Style", Georgia, serif;
+      --font-sans: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      --sunlight: 0; /* 0 = misty rain, 1 = sunlit watercolor */
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      background-color: var(--paper);
+      overflow-x: hidden;
+      line-height: 1.75;
+    }
+
+    /* Layered Japanese Watercolor Background */
+    .wc-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background: linear-gradient(160deg, #f3f6f8 0%, #f5f2ef 52%, #edf2ee 100%);
+      transition: background 1.4s ease;
+    }
+
+    .wc-backdrop::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(150deg, #fdfbf7 0%, #faeae6 48%, #e6f0e9 100%);
+      opacity: var(--sunlight);
+      transition: opacity 1.1s ease;
+    }
+
+    .wc-blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(42px);
+      will-change: transform, opacity;
+      transition: opacity 1.2s ease, transform 1.4s ease;
+    }
+
+    .wc-blob-rain-1 {
+      top: -120px;
+      left: -80px;
+      width: 420px;
+      height: 420px;
+      background: radial-gradient(circle, rgba(169, 193, 209, 0.42), transparent 68%);
+      opacity: calc(1 - var(--sunlight) * 0.85);
+    }
+
+    .wc-blob-rain-2 {
+      bottom: -140px;
+      right: -90px;
+      width: 460px;
+      height: 460px;
+      background: radial-gradient(circle, rgba(177, 194, 189, 0.35), transparent 70%);
+      opacity: calc(1 - var(--sunlight) * 0.75);
+    }
+
+    .wc-blob-sun-1 {
+      top: -90px;
+      right: -60px;
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(242, 190, 188, 0.44), transparent 68%);
+      opacity: calc(0.22 + var(--sunlight) * 0.78);
+      transform: scale(calc(0.88 + var(--sunlight) * 0.18));
+    }
+
+    .wc-blob-sun-2 {
+      bottom: -110px;
+      left: -70px;
+      width: 440px;
+      height: 440px;
+      background: radial-gradient(circle, rgba(170, 204, 181, 0.44), transparent 68%);
+      opacity: calc(0.2 + var(--sunlight) * 0.8);
+      transform: scale(calc(0.9 + var(--sunlight) * 0.14));
+    }
+
+    .wc-blob-warm {
+      top: 38%;
+      left: 50%;
+      width: 360px;
+      height: 360px;
+      margin-left: -180px;
+      background: radial-gradient(circle, rgba(252, 232, 198, 0.45), transparent 70%);
+      opacity: calc(var(--sunlight) * 0.9);
+    }
+
+    /* Subtle watercolor cold-press paper texture */
+    .paper-texture {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.045;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    }
+
+    #ambientCanvas {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* Layout Container */
+    .app-shell {
+      position: relative;
+      z-index: 3;
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 20px 18px 44px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header Bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 4px 2px 16px;
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-serif);
+      font-size: 13px;
+      letter-spacing: 0.14em;
+      color: var(--ink-soft);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--line);
+      background: rgba(255, 253, 250, 0.72);
+      backdrop-filter: blur(8px);
+      color: var(--ink-soft);
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .icon-pill:hover {
+      background: rgba(255, 253, 250, 0.95);
+      border-color: var(--line-strong);
+      color: var(--ink);
+    }
+
+    /* Journey Step Indicator */
+    .step-trail {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 4px 0 22px;
+      font-size: 12px;
+      color: var(--ink-muted);
+      letter-spacing: 0.08em;
+    }
+
+    .step-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: color 0.35s ease;
+    }
+
+    .step-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(138, 150, 142, 0.35);
+      transition: all 0.4s ease;
+    }
+
+    .step-item.active {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .step-item.active .step-dot {
+      background: var(--blush-deep);
+      transform: scale(1.25);
+      box-shadow: 0 0 0 4px rgba(223, 161, 161, 0.24);
+    }
+
+    .step-item.done {
+      color: var(--sage-deep);
+    }
+
+    .step-item.done .step-dot {
+      background: var(--sage);
+    }
+
+    .step-line {
+      width: 20px;
+      height: 1px;
+      background: var(--line);
+    }
+
+    /* Main Watercolor Storybook Card */
+    .story-card {
+      position: relative;
+      background: var(--paper-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: var(--shadow-soft), inset 0 0 0 1px rgba(173, 186, 178, 0.16);
+      border-radius: var(--radius-lg);
+      padding: 28px 24px 30px;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    @media (min-width: 560px) {
+      .story-card {
+        padding: 36px 36px 38px;
+      }
+    }
+
+    .stage-panel {
+      display: none;
+      animation: fadeLift 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .stage-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeLift {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .botanical-header {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .salutation {
+      font-size: 13px;
+      color: var(--ink-muted);
+      letter-spacing: 0.14em;
+      margin: 8px 0 8px;
+    }
+
+    h1.story-title, h2.stage-title {
+      font-family: var(--font-serif);
+      font-weight: 500;
+      font-size: clamp(21px, 4.8vw, 26px);
+      line-height: 1.55;
+      letter-spacing: 0.06em;
+      color: var(--ink);
+      margin: 0 0 10px;
+    }
+
+    .lead-copy {
+      font-size: 14px;
+      color: var(--ink-soft);
+      margin: 0 auto;
+      max-width: 440px;
+      line-height: 1.85;
+    }
+
+    /* Specific Reason Callout (soft watercolor note strip) */
+    .reason-note {
+      margin: 18px auto 0;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(248, 231, 229, 0.55), rgba(252, 245, 232, 0.6));
+      border: 1px solid rgba(212, 166, 166, 0.28);
+      font-family: var(--font-serif);
+      font-size: 13.5px;
+      color: #6b4e4e;
+      text-align: center;
+      line-height: 1.75;
+    }
+
+    /* Weather Level Control */
+    .weather-control {
+      margin-top: 22px;
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.62);
+      border: 1px solid var(--line);
+    }
+
+    .weather-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+
+    .weather-label {
+      color: var(--ink-soft);
+    }
+
+    .weather-status {
+      font-family: var(--font-serif);
+      color: var(--sage-deep);
+      font-weight: 500;
+    }
+
+    input[type="range"].wc-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #b8cdbf 0%, #c8d6df 50%, #dfabab 100%);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].wc-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #fffdfa;
+      border: 2px solid var(--sage);
+      box-shadow: 0 3px 10px rgba(72, 92, 80, 0.2);
+      transition: transform 0.2s ease;
+    }
+
+    input[type="range"].wc-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.1);
+    }
+
+    .weather-ticks {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    /* Interactive Watercolor Cloud Field */
+    .cloud-stage {
+      position: relative;
+      margin-top: 20px;
+      min-height: 245px;
+      border-radius: 20px;
+      padding: 18px 14px 20px;
+      background: linear-gradient(180deg, rgba(226, 236, 242, 0.56) 0%, rgba(252, 249, 244, 0.68) 100%);
+      border: 1px solid rgba(160, 178, 186, 0.24);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: background 0.9s ease, border-color 0.9s ease;
+    }
+
+    .cloud-stage.cleared {
+      background: linear-gradient(160deg, rgba(253, 244, 238, 0.72) 0%, rgba(232, 243, 235, 0.72) 100%);
+      border-color: rgba(139, 174, 151, 0.35);
+    }
+
+    .cloud-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 12px 14px;
+      width: 100%;
+      z-index: 2;
+    }
+
+    .cloud-chip {
+      position: relative;
+      border: none;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+      outline: none;
+      animation: cloudBob 4.6s ease-in-out infinite;
+      transition: transform 0.3s ease, opacity 0.45s ease;
+    }
+
+    .cloud-chip:nth-child(2n) { animation-duration: 5.3s; animation-delay: -1.4s; }
+    .cloud-chip:nth-child(3n) { animation-duration: 4.1s; animation-delay: -2.2s; }
+
+    .cloud-chip:hover {
+      transform: translateY(-4px) scale(1.03);
+    }
+
+    .cloud-chip:active {
+      transform: scale(0.95);
+    }
+
+    .cloud-chip.dissolving {
+      opacity: 0;
+      transform: scale(1.22) translateY(-16px);
+      pointer-events: none;
+    }
+
+    @keyframes cloudBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .cloud-body {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 118px;
+      max-width: 210px;
+      padding: 13px 18px;
+      border-radius: 36px 42px 34px 40px / 28px 34px 26px 32px;
+      background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.95), rgba(215, 226, 234, 0.92) 72%, rgba(196, 211, 222, 0.88));
+      box-shadow: 0 8px 18px rgba(108, 128, 142, 0.14), inset 0 -3px 8px rgba(145, 166, 181, 0.22);
+      color: #465661;
+      font-size: 13px;
+      letter-spacing: 0.03em;
+      line-height: 1.45;
+    }
+
+    .cloud-body::before,
+    .cloud-body::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(246, 250, 252, 0.88);
+      z-index: -1;
+    }
+
+    .cloud-body::before {
+      width: 34px;
+      height: 34px;
+      top: -11px;
+      left: 20px;
+    }
+
+    .cloud-body::after {
+      width: 26px;
+      height: 26px;
+      top: -8px;
+      right: 24px;
+    }
+
+    .cloud-hint {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 14px;
+      letter-spacing: 0.05em;
+    }
+
+    .sun-bloom {
+      text-align: center;
+      padding: 12px 10px;
+      animation: fadeLift 0.7s ease both;
+    }
+
+    .sun-emblem {
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fde7c2 20%, rgba(246, 198, 188, 0.55) 68%, transparent 74%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      color: #c2806e;
+    }
+
+    /* Reflection Whisper Strip */
+    .reflection-box {
+      margin-top: 16px;
+      min-height: 52px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.62);
+      border: 1px dashed rgba(139, 169, 150, 0.42);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-family: var(--font-serif);
+      font-size: 14px;
+      color: var(--ink);
+      transition: all 0.35s ease;
+    }
+
+    /* Optional Vent Input */
+    .vent-row {
+      margin-top: 14px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .wc-input, .wc-textarea {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: rgba(255, 253, 250, 0.85);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .wc-input:focus, .wc-textarea:focus {
+      border-color: var(--sage);
+      box-shadow: 0 0 0 3px rgba(111, 148, 125, 0.14);
+    }
+
+    .wc-input::placeholder, .wc-textarea::placeholder {
+      color: var(--ink-muted);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 11px 22px;
+      border-radius: var(--radius-pill);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.22s ease, box-shadow 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #7da38a 0%, #658b73 100%);
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(101, 139, 115, 0.28);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #739980 0%, #5b8068 100%);
+      box-shadow: 0 8px 22px rgba(101, 139, 115, 0.34);
+    }
+
+    .btn-blush {
+      background: linear-gradient(135deg, #d89595 0%, #c47d7d 100%);
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(196, 125, 125, 0.26);
+    }
+
+    .btn-blush:hover {
+      background: linear-gradient(135deg, #ce8989 0%, #b87171 100%);
+    }
+
+    .btn-soft {
+      background: rgba(255, 253, 250, 0.82);
+      border-color: var(--line-strong);
+      color: var(--ink-soft);
+    }
+
+    .btn-soft:hover {
+      background: #ffffff;
+      color: var(--ink);
+    }
+
+    .btn-sm {
+      padding: 8px 14px;
+      font-size: 13px;
+    }
+
+    .stage-footer-cta {
+      margin-top: 22px;
+      display: flex;
+      justify-content: center;
+    }
+
+    /* Stage 2: Sincere Apology & Runaway Button Arena */
+    .apology-letter {
+      padding: 22px 22px;
+      border-radius: 18px;
+      background: linear-gradient(160deg, rgba(255, 253, 249, 0.92), rgba(250, 240, 237, 0.62));
+      border: 1px solid rgba(218, 198, 190, 0.55);
+      font-family: var(--font-serif);
+      font-size: 15px;
+      line-height: 2;
+      color: var(--ink);
+      white-space: pre-line;
+    }
+
+    .apology-meta {
+      margin-top: 12px;
+      text-align: right;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      letter-spacing: 0.08em;
+    }
+
+    .forgive-prompt {
+      margin-top: 24px;
+      text-align: center;
+    }
+
+    .forgive-question {
+      font-family: var(--font-serif);
+      font-size: 17px;
+      letter-spacing: 0.06em;
+      color: var(--ink);
+      margin: 0 0 8px;
+    }
+
+    .plea-whisper {
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 12px;
+      font-family: var(--font-serif);
+      font-size: 13.5px;
+      color: var(--blush-deep);
+      line-height: 1.7;
+      transition: opacity 0.3s ease;
+    }
+
+    .play-arena {
+      position: relative;
+      margin-top: 10px;
+      height: 158px;
+      border-radius: 18px;
+      background: rgba(255, 253, 250, 0.56);
+      border: 1px dashed rgba(176, 190, 180, 0.45);
+      overflow: hidden;
+    }
+
+    .arena-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 16px;
+    }
+
+    #forgiveBtn {
+      z-index: 3;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+    }
+
+    #runawayBtn {
+      z-index: 4;
+      transition: left 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+                  top 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.35s ease,
+                  transform 0.3s ease;
+    }
+
+    #runawayBtn.roaming {
+      position: absolute;
+    }
+
+    /* Stage 3: Surprise Card & Coupons */
+    .keepsake-envelope {
+      position: relative;
+      padding: 24px 22px;
+      border-radius: 20px;
+      background: linear-gradient(155deg, rgba(255, 253, 249, 0.96) 0%, rgba(250, 238, 236, 0.72) 60%, rgba(235, 244, 238, 0.72) 100%);
+      border: 1px solid rgba(214, 188, 184, 0.52);
+      box-shadow: var(--shadow-card);
+    }
+
+    .keepsake-label {
+      display: inline-block;
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      color: var(--blush-deep);
+      margin-bottom: 10px;
+    }
+
+    .keepsake-text {
+      font-family: var(--font-serif);
+      font-size: 15px;
+      line-height: 2;
+      color: var(--ink);
+      margin: 0;
+      white-space: pre-line;
+    }
+
+    .keepsake-sign {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      border-top: 1px solid rgba(182, 170, 164, 0.26);
+      padding-top: 10px;
+    }
+
+    .section-heading {
+      margin: 26px 0 6px;
+      font-family: var(--font-serif);
+      font-size: 17px;
+      font-weight: 500;
+      color: var(--ink);
+      letter-spacing: 0.06em;
+      text-align: center;
+    }
+
+    .section-sub {
+      margin: 0 0 16px;
+      font-size: 13px;
+      color: var(--ink-muted);
+      text-align: center;
+    }
+
+    /* Watercolor Ticket Coupons */
+    .coupon-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 11px;
+    }
+
+    .coupon-ticket {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      width: 100%;
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: rgba(255, 253, 250, 0.86);
+      border: 1.5px dashed rgba(154, 178, 162, 0.5);
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .coupon-ticket:hover {
+      background: #ffffff;
+      border-color: var(--sage);
+      transform: translateY(-1px);
+    }
+
+    .coupon-ticket.selected {
+      background: linear-gradient(135deg, rgba(235, 245, 238, 0.92), rgba(252, 240, 238, 0.85));
+      border-style: solid;
+      border-color: var(--sage);
+      box-shadow: 0 6px 18px rgba(111, 148, 125, 0.16);
+    }
+
+    .coupon-ticket.special {
+      border-color: rgba(212, 146, 146, 0.65);
+      background: linear-gradient(135deg, rgba(254, 245, 243, 0.94), rgba(255, 252, 247, 0.9));
+    }
+
+    .coupon-ticket.special.selected {
+      border-color: var(--blush-deep);
+      box-shadow: 0 6px 18px rgba(196, 125, 125, 0.18);
+    }
+
+    .coupon-info {
+      min-width: 0;
+    }
+
+    .coupon-tag-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+
+    .coupon-name {
+      font-family: var(--font-serif);
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .special-ribbon {
+      font-size: 11px;
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: rgba(216, 149, 149, 0.2);
+      color: var(--blush-deep);
+      letter-spacing: 0.04em;
+    }
+
+    .coupon-desc {
+      font-size: 13px;
+      color: var(--ink-soft);
+      line-height: 1.5;
+    }
+
+    .coupon-check {
+      flex-shrink: 0;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(138, 158, 144, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      color: transparent;
+      background: rgba(255, 255, 255, 0.8);
+      transition: all 0.25s ease;
+    }
+
+    .coupon-ticket.selected .coupon-check {
+      background: var(--sage);
+      border-color: var(--sage);
+      color: #ffffff;
+    }
+
+    .coupon-ticket.special.selected .coupon-check {
+      background: var(--blush-deep);
+      border-color: var(--blush-deep);
+    }
+
+    .reply-box {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 16px;
+      background: rgba(255, 253, 250, 0.72);
+      border: 1px solid var(--line);
+    }
+
+    .reply-box label {
+      display: block;
+      font-size: 13px;
+      color: var(--ink-soft);
+      margin-bottom: 8px;
+    }
+
+    .share-actions {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .share-actions .btn {
+      flex: 1 1 200px;
+    }
+
+    .voucher-preview-wrap {
+      margin-top: 16px;
+      display: none;
+      text-align: center;
+      animation: fadeLift 0.4s ease both;
+    }
+
+    .voucher-preview-wrap.show {
+      display: block;
+    }
+
+    .voucher-preview-wrap img {
+      max-width: 100%;
+      border-radius: 16px;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid var(--line);
+    }
+
+    .voucher-caption {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 8px;
+    }
+
+    /* Footer with subtle secret trigger */
+    .app-footer {
+      margin-top: auto;
+      padding: 26px 8px 6px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .secret-seal {
+      background: transparent;
+      border: none;
+      color: var(--ink-muted);
+      font-size: 14px;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 50%;
+      opacity: 0.65;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .secret-seal:hover {
+      opacity: 1;
+      transform: rotate(15deg);
+    }
+
+    /* Boyfriend Customizer Drawer / Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(45, 55, 49, 0.34);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.25s ease both;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .customizer-sheet {
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 22px;
+      background: #fdfbf7;
+      border: 1px solid rgba(168, 184, 174, 0.4);
+      box-shadow: 0 24px 60px rgba(38, 49, 43, 0.2);
+      padding: 24px 22px 26px;
+    }
+
+    .sheet-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 16px;
+    }
+
+    .sheet-title {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      font-weight: 500;
+      margin: 0 0 4px;
+      color: var(--ink);
+    }
+
+    .sheet-sub {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      margin: 0;
+    }
+
+    .close-x {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+      background: #ffffff;
+      color: var(--ink-soft);
+      font-size: 16px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .preset-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 8px 0 16px;
+    }
+
+    .preset-chip {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: rgba(235, 244, 238, 0.65);
+      color: var(--sage-deep);
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .preset-chip:hover {
+      background: var(--sage);
+      color: #ffffff;
+      border-color: var(--sage);
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 460px) {
+      .field-grid { grid-template-columns: 1fr; }
+    }
+
+    .field-group {
+      margin-bottom: 13px;
+    }
+
+    .field-group label {
+      display: block;
+      font-size: 12.5px;
+      color: var(--ink-soft);
+      margin-bottom: 5px;
+    }
+
+    .seed-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(248, 231, 229, 0.36);
+      border: 1px solid rgba(212, 166, 166, 0.28);
+      margin-bottom: 16px;
+      font-size: 12.5px;
+      color: var(--ink-soft);
+    }
+
+    .generated-url-box {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #f4f6f4;
+      border: 1px solid var(--line);
+      font-size: 12px;
+      color: var(--ink-soft);
+      word-break: break-all;
+      margin-bottom: 14px;
+      max-height: 76px;
+      overflow-y: auto;
+    }
+
+    .sheet-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .sheet-actions .btn {
+      flex: 1 1 160px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(18px);
+      z-index: 60;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: rgba(56, 65, 60, 0.92);
+      color: #fdfbf7;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      box-shadow: 0 10px 26px rgba(34, 42, 37, 0.24);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s ease;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <!-- Layered Japanese Watercolor Backdrop -->
+  <div class="wc-backdrop" aria-hidden="true">
+    <div class="wc-blob wc-blob-rain-1"></div>
+    <div class="wc-blob wc-blob-rain-2"></div>
+    <div class="wc-blob wc-blob-sun-1"></div>
+    <div class="wc-blob wc-blob-sun-2"></div>
+    <div class="wc-blob wc-blob-warm"></div>
+  </div>
+  <div class="paper-texture" aria-hidden="true"></div>
+  <canvas id="ambientCanvas" aria-hidden="true"></canvas>
+
+  <main class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand-mark">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 21C12 21 5 15.8 5 9.8C5 6.6 7.5 4.2 10.4 4.2C11.9 4.2 13.3 5 14 6.2C14.7 5 16.1 4.2 17.6 4.2C18.5 4.2 19.3 4.5 20 5" stroke="#7A9C86" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M12 21C12 21 19 15.8 19 9.8C19 8.2 18.4 6.7 17.3 5.7" stroke="#D59595" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="12" cy="11" r="2.2" fill="#E6B2B2" fill-opacity="0.7"/>
+        </svg>
+        <span>放晴信箋</span>
+      </div>
+      <div class="top-actions">
+        <button id="soundToggle" class="icon-pill" type="button" onclick="toggleSound()" aria-label="切換輕聲風鈴音效">
+          <span id="soundIcon">♪</span>
+          <span id="soundLabel">輕聲風鈴：關</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 3-Step Botanical Progress -->
+    <nav class="step-trail" aria-label="互動進度">
+      <div class="step-item active" id="stepDot1">
+        <span class="step-dot"></span>
+        <span>揉散烏雲</span>
+      </div>
+      <span class="step-line" aria-hidden="true"></span>
+      <div class="step-item" id="stepDot2">
+        <span class="step-dot"></span>
+        <span>聽我說話</span>
+      </div>
+      <span class="step-line" aria-hidden="true"></span>
+      <div class="step-item" id="stepDot3">
+        <span class="step-dot"></span>
+        <span>領取放晴券</span>
+      </div>
+    </nav>
+
+    <!-- Main Interactive Storybook Card -->
+    <section class="story-card">
+
+      <!-- STAGE 1: Dissolving Watercolor Storm Clouds -->
+      <div id="stage1" class="stage-panel active">
+        <div class="botanical-header">
+          <svg width="64" height="22" viewBox="0 0 80 24" fill="none" aria-hidden="true">
+            <path d="M6 16C22 10 38 10 74 15" stroke="#9EB9A7" stroke-width="1.3" stroke-linecap="round"/>
+            <ellipse cx="26" cy="9" rx="5.5" ry="2.6" transform="rotate(-18 26 9)" fill="#C6DEC9" fill-opacity="0.75"/>
+            <ellipse cx="44" cy="15.5" rx="5.5" ry="2.5" transform="rotate(14 44 15.5)" fill="#EFC3C3" fill-opacity="0.75"/>
+            <ellipse cx="58" cy="10" rx="5" ry="2.4" transform="rotate(-12 58 10)" fill="#C6DEC9" fill-opacity="0.7"/>
+          </svg>
+          <p class="salutation" id="s1Salutation">致 親愛的妳</p>
+          <h1 class="story-title" id="s1Title">等這場小雨停下來，好嗎？</h1>
+          <p class="lead-copy" id="s1Lead">不需要立刻笑出來也沒關係。先告訴我此刻心裡的天氣，再把討厭的小烏雲一朵朵點散。</p>
+          <div id="s1ReasonNote" class="reason-note" style="display:none;"></div>
+        </div>
+
+        <div class="weather-control">
+          <div class="weather-row">
+            <span class="weather-label">現在心裡的天氣是</span>
+            <span id="weatherStatusText" class="weather-status">綿綿小雨 · 有點生氣</span>
+          </div>
+          <input id="angerSlider" class="wc-slider" type="range" min="1" max="3" step="1" value="2" aria-label="生氣程度滑桿" />
+          <div class="weather-ticks">
+            <span>微微陰天</span>
+            <span>綿綿小雨</span>
+            <span>傾盆雷雨</span>
+          </div>
+        </div>
+
+        <div id="cloudStage" class="cloud-stage">
+          <div id="cloudGrid" class="cloud-grid"></div>
+          <p id="cloudHint" class="cloud-hint">輕輕點一下烏雲，把它揉成飄落的花瓣</p>
+        </div>
+
+        <div id="reflectionBox" class="reflection-box">
+          每一朵烏雲背後，都藏著我想認真對妳說的話。
+        </div>
+
+        <div id="ventRow" class="vent-row">
+          <input id="ventInput" class="wc-input" type="text" maxlength="24" placeholder="也可以把此刻最委屈的一句話，裝進烏雲裡點散…" />
+          <button id="addVentBtn" class="btn btn-soft btn-sm" type="button" onclick="addCustomCloud()">裝進烏雲</button>
+        </div>
+
+        <div id="stage1NextWrap" class="stage-footer-cta" style="display:none;">
+          <button id="toStage2Btn" class="btn btn-primary" type="button" onclick="goToStage(2)">
+            天空放晴了，讀讀我想對妳說的話 →
+          </button>
+        </div>
+      </div>
+
+      <!-- STAGE 2: Sincere Apology & Playful-Tender Forgive Game -->
+      <div id="stage2" class="stage-panel">
+        <div class="botanical-header">
+          <p class="salutation" id="s2Salutation">寫給 親愛的妳 的幾句心裡話</p>
+          <h2 class="stage-title">不找藉口，只想好好對妳說聲對不起</h2>
+        </div>
+
+        <article class="apology-letter">
+          <div id="s2LetterBody"></div>
+          <div class="apology-meta" id="s2LetterMeta"></div>
+        </article>
+
+        <div class="forgive-prompt">
+          <p class="forgive-question">「那麼這一次……願意慢慢原諒我嗎？」</p>
+          <div id="pleaWhisper" class="plea-whisper">如果還想再氣一下，也可以試著點點看右邊那顆按鈕。</div>
+
+          <div id="playArena" class="play-arena">
+            <div class="arena-center" id="arenaCenter">
+              <button id="forgiveBtn" class="btn btn-primary" type="button" onclick="acceptForgiveness()">
+                好吧，原諒你了
+              </button>
+              <button id="runawayBtn" class="btn btn-soft" type="button">
+                還在生氣
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STAGE 3: Keepsake Letter + Watercolor Coupons + Zero-Backend Return -->
+      <div id="stage3" class="stage-panel">
+        <div class="botanical-header">
+          <p class="salutation">謝謝妳願意牽回我的手 ❀</p>
+          <h2 class="stage-title">這是一封收好的放晴信箋</h2>
+        </div>
+
+        <article class="keepsake-envelope">
+          <span class="keepsake-label">KEEPSAKE LETTER · 專屬留念</span>
+          <p id="s3SurpriseText" class="keepsake-text"></p>
+          <div class="keepsake-sign">
+            <span id="s3DateStamp"></span>
+            <span id="s3FromName"></span>
+          </div>
+        </article>
+
+        <h3 class="section-heading">請挑選妳的放晴補償券</h3>
+        <p class="section-sub">可以多選幾張，只要妳點亮了，我一定認真兌現</p>
+
+        <div id="couponList" class="coupon-list"></div>
+
+        <div class="reply-box">
+          <label for="girlfriendNote">順便留一句話給我（例如想喝什麼、想吃哪一家，或一個溫柔的命令）</label>
+          <input id="girlfriendNote" class="wc-input" type="text" maxlength="60" placeholder="例如：今天晚上想喝溫熱的鮮奶茶，還要抱久一點…" />
+        </div>
+
+        <div class="share-actions">
+          <button id="copyReplyBtn" class="btn btn-primary" type="button" onclick="copyReplyText()">
+            一鍵複製溫柔回覆
+          </button>
+          <button id="saveCardBtn" class="btn btn-blush" type="button" onclick="generateVoucherImage()">
+            儲存水彩憑證小卡
+          </button>
+        </div>
+
+        <div id="voucherPreviewWrap" class="voucher-preview-wrap">
+          <img id="voucherPreviewImg" alt="專屬水彩放晴憑證小卡" />
+          <p class="voucher-caption">已為妳繪製專屬憑證小卡（若手機未自動下載，可直接長按上方圖片儲存並傳給我）</p>
+        </div>
+
+        <div class="stage-footer-cta">
+          <button class="btn btn-soft btn-sm" type="button" onclick="replayJourney()">
+            再重溫一次放晴旅程
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Footer with Discreet Secret Entry (3 taps) -->
+    <footer class="app-footer">
+      <span id="footerText">願妳的每一天，都有微風與好天氣</span>
+      <button id="secretTrigger" class="secret-seal" type="button" title="放晴印記" aria-label="放晴印記">❀</button>
+    </footer>
+  </main>
+
+  <!-- Hidden 10-Second Boyfriend Customizer Modal -->
+  <div id="customizerModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="customizerHeading">
+    <div class="customizer-sheet">
+      <div class="sheet-head">
+        <div>
+          <h2 id="customizerHeading" class="sheet-title">男友快速客製器（10 秒生成專屬連結）</h2>
+          <p class="sheet-sub">填完後一鍵複製連結傳給她，所有心意會直接編碼在網址裡，不需伺服器、不會外洩。</p>
+        </div>
+        <button class="close-x" type="button" onclick="closeCustomizer()" aria-label="關閉客製器">×</button>
+      </div>
+
+      <div class="field-group">
+        <label>快速套用今日情境（可套用後再微調）</label>
+        <div class="preset-strip">
+          <button class="preset-chip" type="button" onclick="applyPreset('lateReply')">回覆太慢了</button>
+          <button class="preset-chip" type="button" onclick="applyPreset('badTone')">語氣太急不好</button>
+          <button class="preset-chip" type="button" onclick="applyPreset('forgot')">忘記重要小事</button>
+          <button class="preset-chip" type="button" onclick="applyPreset('careless')">不夠細心體貼</button>
+          <button class="preset-chip" type="button" onclick="applyPreset('justComfort')">只是想好好哄她</button>
+        </div>
+      </div>
+
+      <div class="field-grid">
+        <div class="field-group">
+          <label for="cfgTo">對她的稱呼</label>
+          <input id="cfgTo" class="wc-input" type="text" maxlength="20" placeholder="例如：親愛的妳 / 小寶貝" />
+        </div>
+        <div class="field-group">
+          <label for="cfgFrom">你的署名</label>
+          <input id="cfgFrom" class="wc-input" type="text" maxlength="20" placeholder="例如：一直在妳身邊的我" />
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label for="cfgReason">今天惹她生氣的原因 / 想先承認的小錯（選填，寫了更有誠意）</label>
+        <input id="cfgReason" class="wc-input" type="text" maxlength="80" placeholder="例如：剛才只顧著忙自己的事，讓妳等了這麼久還口氣不好" />
+      </div>
+
+      <div class="field-group">
+        <label for="cfgLetter">驚喜信箋的一段專屬心裡話（通關後顯示）</label>
+        <textarea id="cfgLetter" class="wc-textarea" rows="3" maxlength="260" placeholder="寫一段真誠的話，告訴她妳有多在乎她的感受…"></textarea>
+      </div>
+
+      <div class="field-group">
+        <label for="cfgSpecial">今日特別加碼補償券（選填，會置頂特別標示）</label>
+        <input id="cfgSpecial" class="wc-input" type="text" maxlength="44" placeholder="例如：今晚帶妳去吃最愛的抹茶千層＋陪妳散步" />
+      </div>
+
+      <div class="seed-row">
+        <span>文藝台詞組合：<strong id="seedBadge">第 1 套（微風花瓣）</strong></span>
+        <button class="btn btn-soft btn-sm" type="button" onclick="rotateSeed()">換一組新鮮台詞</button>
+      </div>
+
+      <div class="field-group">
+        <label>專屬分享連結預覽</label>
+        <div id="generatedUrlBox" class="generated-url-box"></div>
+      </div>
+
+      <div class="sheet-actions">
+        <button class="btn btn-primary" type="button" onclick="copyShareUrl()">一鍵複製專屬連結</button>
+        <button class="btn btn-soft" type="button" onclick="previewFromCustomizer()">預覽她的視角</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* =========================================================================
+       1. Literary Copy Library (Multiple Variations to Keep Repeat Sends Fresh)
+       ========================================================================= */
+    const SEED_THEMES = [
+      {
+        name: "微風花瓣",
+        s1Title: "等這場小雨停下來，好嗎？",
+        clouds: [
+          "覺得你太遲鈍了",
+          "沒被好好接住的委屈",
+          "心裡悶悶的小烏雲",
+          "明明很在乎卻說不出口",
+          "想被認真哄一下",
+          "討厭剛剛的壞氣氛",
+          "今晚的風有點太涼"
+        ],
+        reflections: [
+          "「對不起，剛剛的我太笨拙，沒能第一時間接住妳的情緒。」",
+          "「妳的委屈從來都不是小事，是我不該讓妳一個人消化。」",
+          "「就算我偶爾犯傻，心裡最在乎的人始終只有妳。」",
+          "「謝謝妳還願意對我生氣，我不想錯過妳任何一點感受。」",
+          "「烏雲散掉一點了，我想把溫柔一點一點補回給妳。」",
+          "「等一下無論妳想說什麼，我都安安靜靜聽妳說完。」",
+          "「雨停了，讓我重新走到妳身邊吧。」"
+        ],
+        apologyBody: "剛才讓妳難過了，真的很對不起。\n\n其實很多時候，比起爭論誰對誰錯，我更在意的是——妳是不是又一個人受了委屈。我不想成為讓妳眼眶發熱、心裡發悶的那個人；我只想成為那個，在妳累了的時候能放心靠過來的人。\n\n這次是我做得不夠好，我會記在心裡，也會用行動慢慢向妳證明。",
+        surpriseDefault: "謝謝妳總是願意包容這個偶爾笨拙、偶爾粗心的我。\n\n生活難免有陰雨綿綿的日子，但我希望往後的每一次放晴，都是由我牽著妳一起走進陽光裡。今天所有的不開心就留給剛剛那場小雨吧，剩下的時間，都交給我來好好疼妳。",
+        pleas: [
+          "「沒關係，妳可以慢慢生氣，我會一直站在原地等妳回頭。」",
+          "「我承認剛才真的很不懂事，再給我一次好好補償妳的機會吧。」",
+          "「這顆按鈕會一直躲著，因為我捨不得讓妳停留在難過裡。」",
+          "「只要妳還沒笑出來，我就還有一百種溫柔還沒用完。」",
+          "「別讓生氣偷走妳今晚的好心情，讓我把快樂還給妳好嗎？」",
+          "「它躲起來了，因為連按鈕都覺得妳值得被好好疼愛。」"
+        ]
+      },
+      {
+        name: "暮光手札",
+        s1Title: "把心裡的小烏雲，都交給我收起來吧",
+        clouds: [
+          "剛剛真的太讓人生氣",
+          "不想理你的那股悶氣",
+          "等待時的小失落",
+          "沒說出口的在意",
+          "覺得自己沒被偏愛",
+          "想聽一句認真的道歉",
+          "有點累也有點委屈"
+        ],
+        reflections: [
+          "「妳永遠都是我最偏愛的人，是我剛才沒有表現好。」",
+          "「我知道一句對不起不夠，所以我帶著全部的誠意來找妳。」",
+          "「看到妳皺眉的瞬間，其實我心裡比誰都更懊惱。」",
+          "「以後遇到這種情況，我會先停下來抱抱妳，而不是惹妳生氣。」",
+          "「每一點小失落，我都想用加倍的細心幫妳填滿。」",
+          "「再揉散最後一點陰影，陽光就在後面了。」",
+          "「天空亮起來了，願妳此刻的眉頭也輕輕舒展。」"
+        ],
+        apologyBody: "寫這封信的時候，我反覆回想了剛才發生的一切，越想越覺得自己太不應該。\n\n明明最希望妳每天都開開心心，卻偏偏是我親手把壞情緒帶到了妳面前。我不想敷衍過去，也不想等時間把這件事沖淡——我想很認真地告訴妳：我知道自己錯在哪裡，也很珍惜妳願意告訴我感受的每一刻。",
+        surpriseDefault: "願意原諒我，真的是妳給過我最溫柔的禮物。\n\n我會把今天學到的細心好好收在口袋裡，下次不再讓妳受同樣的委屈。現在換我聽妳差遣——選幾張妳喜歡的放晴券，讓我馬上開始彌補今天的小遺憾吧。",
+        pleas: [
+          "「這一次我不找任何理由，錯的人是我，被疼的人應該是妳。」",
+          "「如果多點幾次能讓妳心裡舒坦一點，那我樂意一直被妳追著跑。」",
+          "「我真的非常、非常不想帶著跟妳冷戰的心情度過今天。」",
+          "「讓我帶妳去吃喜歡的食物、散一場長長的步，好不好？」",
+          "「再一下下就好，把這隻笨拙的手重新牽起來吧。」",
+          "「它悄悄藏進花瓣裡了，現在整個畫面只剩下我對妳的誠意。」"
+        ]
+      },
+      {
+        name: "茶香雨霽",
+        s1Title: "等這一陣小雨落完，我們重新和好吧",
+        clouds: [
+          "怎麼可以這麼粗心",
+          "氣呼呼的小情緒",
+          "覺得你沒聽懂我的心",
+          "心口堵著的小石頭",
+          "想要被認真對待",
+          "不想輕易就算了",
+          "需要一個很長的擁抱"
+        ],
+        reflections: [
+          "「妳不是難相處，妳只是希望被我更認真地捧在手心。」",
+          "「剛剛沒能讀懂妳的心思，是我的功課沒做好。」",
+          "「我不想贏得任何一場爭辯，我只想留住妳的笑容。」",
+          "「這塊心口的小石頭，交給我一點一點幫妳搬走。」",
+          "「慢慢來沒關係，我對妳永遠都有足夠的耐心。」",
+          "「快要放晴了，茶已經溫好，我也在等妳。」",
+          "「雨過天青，謝謝妳願意給我一個靠近的機會。」"
+        ],
+        apologyBody: "剛才讓妳覺得不被理解、不被重視，是我最該反省的事。\n\n其實跟妳在一起的每一天，我都在學著怎麼成為一個更懂妳、更溫柔的人。今天的我考了個不及格，但請相信我從來沒有敷衍過這段感情。我想好好聽妳說，也想好好改進，不讓這點小烏雲擋住我們原本很好的天氣。",
+        surpriseDefault: "看到妳按下去的那一刻，我心裡懸著的石頭終於輕輕落了地。\n\n以後的日子還很長，我會更留意妳眼神裡的小變化，不等妳生氣就先抱住妳。今天辛苦妳消化這些情緒了，接下來請盡情挑選妳想兌換的溫柔吧。",
+        pleas: [
+          "「我知道妳不是真的狠心，只是剛剛真的太委屈了，對不對？」",
+          "「我願意用今晚全部的溫柔，去換妳嘴角揚起的一點弧度。」",
+          "「哪怕妳還要再氣五分鐘，這五分鐘我也想安靜陪在妳身邊。」",
+          "「其實只要妳回頭，我就一直站在離妳一步之遙的地方。」",
+          "「好不好嘛……真的非常想念笑起來的妳。」",
+          "「按鈕已經去幫妳準備甜點了，剩下的交給我來兌現吧。」"
+        ]
+      },
+      {
+        name: "晨光花信",
+        s1Title: "不想讓委屈陪妳過夜，讓我來哄妳",
+        clouds: [
+          "剛剛的話太讓人難過",
+          "明明很期待卻落空",
+          "覺得你沒有放在心上",
+          "一個人悶著不開心",
+          "想看你認真的樣子",
+          "不准敷衍了事",
+          "心情掉到谷底了"
+        ],
+        reflections: [
+          "「妳交代過的事、在意的情緒，我都應該牢牢放在第一順位。」",
+          "「讓妳的期待落空，我比任何人都感到抱歉。」",
+          "「我絕對不敷衍，這封信裡的每一個字都是真心話。」",
+          "「把掉下去的心情，讓我雙手捧著慢慢接回來吧。」",
+          "「謝謝妳一直都在，我不想消耗妳對我的喜歡。」",
+          "「最後一點灰灰的雲散開了，微光正照進來。」",
+          "「天亮了，我想第一時間把微笑還給妳。」"
+        ],
+        apologyBody: "對不起，又讓妳因為我而感到失落了。\n\n我一直都知道，妳之所以會生氣，是因為心裡還很在乎我、對我們還有期待。我最怕的不是妳發脾氣，而是有一天妳連生氣都懶得說了。所以我很認真地來向妳低頭，不是為了草草結束這次不愉快，而是因為我真的捨不得妳難過。",
+        surpriseDefault: "謝謝妳把溫柔留給了我，也謝謝妳願意再相信我一次。\n\n未來的日子裡，我想當妳最穩妥的避風港，而不是讓妳起風下雨的原因。挑幾張妳喜歡的補償券吧，無論哪一張，我都會雙手奉上、說到做到。",
+        pleas: [
+          "「這顆按鈕跑得再快，也快不過我想奔向妳身邊的心情。」",
+          "「我發誓不是口頭說說，等等就用行動讓妳看到我的誠意。」",
+          "「妳生氣的樣子雖然也可愛，但我還是更愛看妳舒心微笑。」",
+          "「再給我一點點台階下吧，我已經帶著滿滿的喜歡在樓下等了。」",
+          "「就這一次，先讓我抱緊妳再慢慢數落我好不好？」",
+          "「它決定把舞台留給溫柔了，請收下這份真心的道歉吧。」"
+        ]
+      }
+    ];
+
+    const RUNAWAY_LABELS = [
+      "還在生氣",
+      "真的還在氣哦",
+      "才沒那麼好哄",
+      "再多哄一下嘛",
+      "其實有點動搖了…",
+      "好啦快要消氣了"
+    ];
+
+    const DEFAULT_COUPONS = [
+      { id: "drink", title: "暖心甜飲外送券", desc: "妳最愛的熱飲或甜點，馬上送到妳手邊" },
+      { id: "massage", title: "溫柔肩頸放鬆券", desc: "30 分鐘認真按摩不敷衍，把疲憊都揉散" },
+      { id: "hug", title: "隨時生效擁抱券", desc: "不講道理、不找藉口，先給妳一個很長的擁抱" },
+      { id: "date", title: "週末放晴約會券", desc: "由妳任選一家心儀的餐廳或咖啡廳，全程我安排" },
+      { id: "listen", title: "安靜專心傾聽券", desc: "放下手機，認真聽妳把所有委屈與心事慢慢說完" }
+    ];
+
+    const QUICK_PRESETS = {
+      lateReply: {
+        reason: "剛才回覆得太慢，讓妳一個人對著螢幕等了那麼久，真的很對不起",
+        letter: "謝謝妳一直惦記著我，以後無論再忙，我也會先跟妳報備一聲，不讓妳在等待裡感到孤單。今天晚上全部的時間都留給妳。",
+        special: "今晚專屬陪聊＋妳點名的一杯熱飲馬上外送"
+      },
+      badTone: {
+        reason: "剛才說話語氣太急、太衝了，不小心傷到了妳的心，是我最不應該的地方",
+        letter: "我最該溫柔對待的人就是妳，卻把壞語氣留給了最親近的妳。謝謝妳願意等我冷靜下來認錯，以後開口前我一定先想起妳的感受。",
+        special: "無條件認錯抱抱＋帶妳去吃最喜歡的那道美食"
+      },
+      forgot: {
+        reason: "竟然忘記了妳在意的小事與約定，讓妳的期待落空了，我真的好懊惱",
+        letter: "妳說過的每一件小事其實都很重要，這次是我太粗心沒記牢。我已經認真記進備忘錄裡了，讓我加倍把這次的儀式感補回來給妳。",
+        special: "雙倍儀式感補救約會，地點時間全由妳決定"
+      },
+      careless: {
+        reason: "剛才太遲鈍、不夠細心，沒有第一時間察覺到妳已經委屈了",
+        letter: "我知道妳常常嘴上不說，其實心裡默默期待我能懂妳。謝謝妳還願意給我機會練習成為更細心的人，接下來的時間換我好好照顧妳的心情。",
+        special: "一日專屬小管家：幫妳跑腿、按摩、滿足妳的小願望"
+      },
+      justComfort: {
+        reason: "今天讓妳受委屈了，不想讓壞情緒一直留在妳心裡",
+        letter: "不管今天是什麼讓妳皺起了眉頭，都請記得妳身後永遠有我。累的時候什麼都不用想，只要靠過來，把不開心交給我替妳收好就好。",
+        special: "今晚的小驚喜甜點＋一場不趕時間的溫柔散步"
+      }
+    };
+
+    /* =========================================================================
+       2. State & URL Hash Serialization (UTF-8 Safe Base64)
+       ========================================================================= */
+    const STORAGE_KEY = "sunny_letter_boyfriend_prefs_v1";
+
+    const state = {
+      config: {
+        to: "親愛的妳",
+        from: "一直在妳身邊的我",
+        reason: "",
+        letter: "",
+        special: "",
+        seed: 0
+      },
+      stage: 1,
+      angerLevel: 2,
+      clouds: [],
+      dissolvedCount: 0,
+      totalClouds: 5,
+      runawayCount: 0,
+      selectedCoupons: new Set(),
+      soundOn: false,
+      audioCtx: null
+    };
+
+    function encodePayload(obj) {
+      const json = JSON.stringify(obj);
+      const bytes = new TextEncoder().encode(json);
+      let bin = "";
+      bytes.forEach(b => { bin += String.fromCharCode(b); });
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function decodePayload(str) {
+      try {
+        let base64 = str.replace(/-/g, "+").replace(/_/g, "/");
+        while (base64.length % 4) base64 += "=";
+        const bin = atob(base64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const json = new TextDecoder().decode(bytes);
+        return JSON.parse(json);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function loadInitialConfig() {
+      // 1) Try localStorage defaults for boyfriend convenience
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (saved && typeof saved === "object") {
+          if (saved.to) state.config.to = saved.to;
+          if (saved.from) state.config.from = saved.from;
+        }
+      } catch (e) {}
+
+      // 2) Override with URL hash payload (#s=...) or query (?s=...)
+      const hash = window.location.hash || "";
+      const params = new URLSearchParams(window.location.search);
+      let encoded = params.get("s");
+      if (!encoded && hash.includes("s=")) {
+        const m = hash.match(/s=([A-Za-z0-9\-_]+)/);
+        if (m) encoded = m[1];
+      }
+
+      if (encoded) {
+        const data = decodePayload(encoded);
+        if (data && typeof data === "object") {
+          state.config.to = data.t || state.config.to;
+          state.config.from = data.f || state.config.from;
+          state.config.reason = data.r || "";
+          state.config.letter = data.l || "";
+          state.config.special = data.p || "";
+          state.config.seed = Number.isInteger(data.v) ? (data.v % SEED_THEMES.length + SEED_THEMES.length) % SEED_THEMES.length : 0;
+        }
+      } else {
+        // Gentle daily variation when opened directly without custom link
+        const dayIndex = new Date().getDate() % SEED_THEMES.length;
+        state.config.seed = dayIndex;
+      }
+
+      // 3) Auto-open customizer if ?edit=1 or #edit
+      if (params.get("edit") === "1" || hash === "#edit") {
+        setTimeout(openCustomizer, 260);
+      }
+    }
+
+    function getTheme() {
+      return SEED_THEMES[state.config.seed % SEED_THEMES.length];
+    }
+
+    /* =========================================================================
+       3. Web Audio Gentle Chimes (Zero External Files)
+       ========================================================================= */
+    function ensureAudio() {
+      if (!state.audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) state.audioCtx = new Ctx();
+      }
+      if (state.audioCtx && state.audioCtx.state === "suspended") {
+        state.audioCtx.resume();
+      }
+    }
+
+    function playChime(freq, duration = 0.65, gainPeak = 0.08) {
+      if (!state.soundOn) return;
+      ensureAudio();
+      if (!state.audioCtx) return;
+      const now = state.audioCtx.currentTime;
+      const osc = state.audioCtx.createOscillator();
+      const gain = state.audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(gain);
+      gain.connect(state.audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.04);
+    }
+
+    function playCloudNote(index) {
+      const pentatonic = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66];
+      playChime(pentatonic[index % pentatonic.length], 0.75, 0.075);
+    }
+
+    function playBloomChord() {
+      if (!state.soundOn) return;
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+        setTimeout(() => playChime(f, 1.1, 0.065), i * 95);
+      });
+    }
+
+    function toggleSound() {
+      state.soundOn = !state.soundOn;
+      document.getElementById("soundLabel").textContent = state.soundOn ? "輕聲風鈴：開" : "輕聲風鈴：關";
+      if (state.soundOn) {
+        playChime(659.25, 0.5, 0.06);
+        showToast("已開啟輕柔風鈴音效 ♪");
+      }
+    }
+
+    /* =========================================================================
+       4. Ambient Watercolor Canvas (Soft Rain -> Floating Sakura Petals)
+       ========================================================================= */
+    const canvas = document.getElementById("ambientCanvas");
+    const ctx = canvas.getContext("2d");
+    let cw = 0, ch = 0;
+    let sunlightVal = 0;
+    let targetSunlight = 0;
+    const raindrops = [];
+    const petals = [];
+
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cw = window.innerWidth;
+      ch = window.innerHeight;
+      canvas.width = cw * dpr;
+      canvas.height = ch * dpr;
+      canvas.style.width = cw + "px";
+      canvas.style.height = ch + "px";
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function initAmbientParticles() {
+      raindrops.length = 0;
+      for (let i = 0; i < 36; i++) {
+        raindrops.push({
+          x: Math.random() * cw,
+          y: Math.random() * ch,
+          len: 10 + Math.random() * 14,
+          vy: 1.8 + Math.random() * 2.2,
+          vx: -0.35,
+          alpha: 0.16 + Math.random() * 0.18
+        });
+      }
+      petals.length = 0;
+      for (let i = 0; i < 16; i++) {
+        petals.push(makePetal(Math.random() * cw, Math.random() * ch, false));
+      }
+    }
+
+    function makePetal(x, y, burst) {
+      const colors = [
+        "rgba(235, 178, 178, 0.62)",
+        "rgba(246, 206, 202, 0.65)",
+        "rgba(182, 212, 191, 0.56)",
+        "rgba(248, 224, 189, 0.58)"
+      ];
+      return {
+        x,
+        y,
+        r: 4 + Math.random() * 5,
+        vx: burst ? (Math.random() - 0.5) * 3.4 : (Math.random() - 0.35) * 0.6,
+        vy: burst ? -1.4 - Math.random() * 2.2 : 0.45 + Math.random() * 0.65,
+        angle: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 0.035,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        life: burst ? 1 : 999,
+        burst
+      };
+    }
+
+    function spawnPetalBurst(clientX, clientY, count = 16) {
+      for (let i = 0; i < count; i++) {
+        petals.push(makePetal(clientX, clientY, true));
+      }
+    }
+
+    function setSunlight(val) {
+      targetSunlight = Math.max(0, Math.min(1, val));
+      document.documentElement.style.setProperty("--sunlight", targetSunlight.toFixed(3));
+    }
+
+    function animateAmbient() {
+      sunlightVal += (targetSunlight - sunlightVal) * 0.04;
+      ctx.clearRect(0, 0, cw, ch);
+
+      // Gentle rain fades out as sunlight increases
+      const rainOpacity = Math.max(0, 1 - sunlightVal * 1.15);
+      if (rainOpacity > 0.02) {
+        ctx.strokeStyle = `rgba(146, 172, 188, ${0.38 * rainOpacity})`;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (const d of raindrops) {
+          d.x += d.vx;
+          d.y += d.vy;
+          if (d.y > ch + 20) {
+            d.y = -20;
+            d.x = Math.random() * cw;
+          }
+          ctx.moveTo(d.x, d.y);
+          ctx.lineTo(d.x + d.vx * 3, d.y + d.len);
+        }
+        ctx.stroke();
+      }
+
+      // Floating petals & bursts
+      for (let i = petals.length - 1; i >= 0; i--) {
+        const p = petals[i];
+        p.x += p.vx + Math.sin(p.angle) * 0.25;
+        p.y += p.vy;
+        p.angle += p.spin;
+        if (p.burst) {
+          p.vy += 0.06;
+          p.vx *= 0.985;
+          p.life -= 0.012;
+          if (p.life <= 0) {
+            petals.splice(i, 1);
+            continue;
+          }
+        } else {
+          if (p.y > ch + 20) {
+            p.y = -15;
+            p.x = Math.random() * cw;
+          }
+          if (p.x > cw + 20) p.x = -15;
+          if (p.x < -20) p.x = cw + 15;
+        }
+
+        const alpha = p.burst ? p.life : (0.15 + sunlightVal * 0.78);
+        if (alpha > 0.03) {
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.angle);
+          ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, p.r, p.r * 0.56, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      requestAnimationFrame(animateAmbient);
+    }
+
+    /* =========================================================================
+       5. Stage 1: Weather & Dissolving Clouds
+       ========================================================================= */
+    const WEATHER_META = {
+      1: { label: "微微陰天 · 有一點委屈", count: 3 },
+      2: { label: "綿綿小雨 · 有點生氣", count: 5 },
+      3: { label: "傾盆雷雨 · 真的很生氣", count: 7 }
+    };
+
+    function renderStage1Content() {
+      const theme = getTheme();
+      const cfg = state.config;
+      document.getElementById("s1Salutation").textContent = `致 ${cfg.to}`;
+      document.getElementById("s1Title").textContent = theme.s1Title;
+
+      const reasonBox = document.getElementById("s1ReasonNote");
+      if (cfg.reason && cfg.reason.trim()) {
+        reasonBox.style.display = "block";
+        reasonBox.textContent = `「關於剛才：${cfg.reason.trim()}」`;
+      } else {
+        reasonBox.style.display = "none";
+      }
+
+      buildCloudsForLevel(state.angerLevel);
+    }
+
+    function buildCloudsForLevel(level) {
+      state.angerLevel = level;
+      const meta = WEATHER_META[level];
+      const theme = getTheme();
+      document.getElementById("weatherStatusText").textContent = meta.label;
+
+      state.clouds = theme.clouds.slice(0, meta.count).map((text, idx) => ({
+        id: "c_" + idx + "_" + Math.random().toString(36).slice(2, 6),
+        text,
+        dissolved: false
+      }));
+      state.dissolvedCount = 0;
+      state.totalClouds = state.clouds.length;
+
+      document.getElementById("cloudStage").classList.remove("cleared");
+      document.getElementById("stage1NextWrap").style.display = "none";
+      document.getElementById("ventRow").style.display = "flex";
+      document.getElementById("reflectionBox").textContent = "每一朵烏雲背後，都藏著我想認真對妳說的話。";
+      setSunlight(0);
+      renderCloudGrid();
+    }
+
+    function renderCloudGrid() {
+      const grid = document.getElementById("cloudGrid");
+      const hint = document.getElementById("cloudHint");
+      const activeClouds = state.clouds.filter(c => !c.dissolved);
+
+      if (activeClouds.length === 0) {
+        document.getElementById("cloudStage").classList.add("cleared");
+        grid.innerHTML = `
+          <div class="sun-bloom">
+            <div class="sun-emblem">❀</div>
+            <div style="font-family:var(--font-serif);font-size:16px;color:var(--ink);margin-bottom:4px;">烏雲全都化作花瓣散開了</div>
+            <div style="font-size:13px;color:var(--ink-soft);">現在的天氣，正慢慢變得暖和起來</div>
+          </div>
+        `;
+        hint.style.display = "none";
+        document.getElementById("ventRow").style.display = "none";
+        document.getElementById("stage1NextWrap").style.display = "flex";
+        setSunlight(0.75);
+        playBloomChord();
+        return;
+      }
+
+      hint.style.display = "block";
+      hint.textContent = `還有 ${activeClouds.length} 朵小烏雲 · 輕點把它揉成花瓣`;
+
+      grid.innerHTML = "";
+      activeClouds.forEach((cloud) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "cloud-chip";
+        btn.innerHTML = `<span class="cloud-body">${escapeHtml(cloud.text)}</span>`;
+        btn.addEventListener("click", (ev) => dissolveCloud(cloud.id, btn, ev));
+        grid.appendChild(btn);
+      });
+    }
+
+    function dissolveCloud(id, btnEl, ev) {
+      const target = state.clouds.find(c => c.id === id);
+      if (!target || target.dissolved) return;
+      target.dissolved = true;
+      state.dissolvedCount++;
+
+      const rect = btnEl.getBoundingClientRect();
+      const cx = ev.clientX || (rect.left + rect.width / 2);
+      const cy = ev.clientY || (rect.top + rect.height / 2);
+      spawnPetalBurst(cx, cy, 18);
+      playCloudNote(state.dissolvedCount - 1);
+
+      btnEl.classList.add("dissolving");
+
+      const theme = getTheme();
+      const refIdx = (state.dissolvedCount - 1) % theme.reflections.length;
+      document.getElementById("reflectionBox").textContent = theme.reflections[refIdx];
+
+      const progress = state.dissolvedCount / Math.max(1, state.clouds.length);
+      setSunlight(progress * 0.72);
+
+      setTimeout(renderCloudGrid, 320);
+    }
+
+    function addCustomCloud() {
+      const input = document.getElementById("ventInput");
+      const val = input.value.trim();
+      if (!val) {
+        showToast("寫一句想發洩的氣話，就能裝進烏雲裡點散哦");
+        input.focus();
+        return;
+      }
+      state.clouds.push({
+        id: "u_" + Date.now(),
+        text: val,
+        dissolved: false
+      });
+      state.totalClouds++;
+      input.value = "";
+      renderCloudGrid();
+      showToast("已把這句委屈裝進烏雲，快點散它吧 ☁");
+    }
+
+    document.getElementById("angerSlider").addEventListener("input", (e) => {
+      buildCloudsForLevel(Number(e.target.value));
+    });
+
+    document.getElementById("ventInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") addCustomCloud();
+    });
+
+    /* =========================================================================
+       6. Stage Navigation & Stage 2 Runaway Forgive Game
+       ========================================================================= */
+    function goToStage(num) {
+      state.stage = num;
+      [1, 2, 3].forEach(i => {
+        document.getElementById("stage" + i).classList.toggle("active", i === num);
+        const dot = document.getElementById("stepDot" + i);
+        dot.classList.toggle("active", i === num);
+        dot.classList.toggle("done", i < num);
+      });
+
+      if (num === 2) {
+        renderStage2();
+        setSunlight(0.84);
+      } else if (num === 3) {
+        renderStage3();
+        setSunlight(1);
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderStage2() {
+      const theme = getTheme();
+      const cfg = state.config;
+      document.getElementById("s2Salutation").textContent = `寫給 ${cfg.to} 的幾句心裡話`;
+
+      let body = theme.apologyBody;
+      if (cfg.reason && cfg.reason.trim()) {
+        body = `關於「${cfg.reason.trim()}」這件事，我想先很認真地向妳低頭。\n\n` + body;
+      }
+      document.getElementById("s2LetterBody").textContent = body;
+      document.getElementById("s2LetterMeta").textContent = `— ${cfg.from}`;
+
+      // Reset runaway arena cleanly
+      state.runawayCount = 0;
+      const forgiveBtn = document.getElementById("forgiveBtn");
+      const runawayBtn = document.getElementById("runawayBtn");
+      forgiveBtn.style.transform = "scale(1)";
+      runawayBtn.classList.remove("roaming");
+      runawayBtn.style.left = "";
+      runawayBtn.style.top = "";
+      runawayBtn.style.opacity = "1";
+      runawayBtn.style.display = "inline-flex";
+      runawayBtn.style.transform = "scale(1)";
+      runawayBtn.textContent = RUNAWAY_LABELS[0];
+      document.getElementById("pleaWhisper").textContent = "如果還想再氣一下，也可以試著點點看右邊那顆按鈕。";
+    }
+
+    function evadeRunaway(ev) {
+      if (ev) ev.preventDefault();
+      const arena = document.getElementById("playArena");
+      const runawayBtn = document.getElementById("runawayBtn");
+      const forgiveBtn = document.getElementById("forgiveBtn");
+      const whisper = document.getElementById("pleaWhisper");
+      const theme = getTheme();
+
+      const idx = state.runawayCount;
+      whisper.textContent = theme.pleas[Math.min(idx, theme.pleas.length - 1)];
+      playCloudNote(idx);
+
+      state.runawayCount++;
+
+      // Gently grow the forgive button
+      const forgiveScale = Math.min(1.24, 1 + state.runawayCount * 0.045);
+      forgiveBtn.style.transform = `scale(${forgiveScale})`;
+
+      if (state.runawayCount >= 6) {
+        const rect = runawayBtn.getBoundingClientRect();
+        spawnPetalBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 16);
+        runawayBtn.style.opacity = "0";
+        runawayBtn.style.transform = "scale(0.65)";
+        setTimeout(() => { runawayBtn.style.display = "none"; }, 320);
+        return;
+      }
+
+      runawayBtn.textContent = RUNAWAY_LABELS[Math.min(state.runawayCount, RUNAWAY_LABELS.length - 1)];
+      runawayBtn.classList.add("roaming");
+
+      const aRect = arena.getBoundingClientRect();
+      const fRect = forgiveBtn.getBoundingClientRect();
+      const bW = runawayBtn.offsetWidth || 126;
+      const bH = runawayBtn.offsetHeight || 42;
+      const pad = 12;
+
+      const maxX = Math.max(pad, aRect.width - bW - pad);
+      const maxY = Math.max(pad, aRect.height - bH - pad);
+
+      // Compute safe non-overlapping coordinates inside the arena
+      const fLocal = {
+        left: fRect.left - aRect.left - 12,
+        right: fRect.right - aRect.left + 12,
+        top: fRect.top - aRect.top - 10,
+        bottom: fRect.bottom - aRect.top + 10
+      };
+
+      let bestX = pad, bestY = pad;
+      for (let attempt = 0; attempt < 24; attempt++) {
+        const rx = pad + Math.random() * (maxX - pad);
+        const ry = pad + Math.random() * (maxY - pad);
+        const overlaps = !(rx + bW < fLocal.left || rx > fLocal.right || ry + bH < fLocal.top || ry > fLocal.bottom);
+        if (!overlaps) {
+          bestX = rx;
+          bestY = ry;
+          break;
+        }
+        bestX = rx;
+        bestY = ry;
+      }
+
+      runawayBtn.style.left = Math.round(bestX) + "px";
+      runawayBtn.style.top = Math.round(bestY) + "px";
+      const shrink = Math.max(0.84, 1 - state.runawayCount * 0.03);
+      runawayBtn.style.transform = `scale(${shrink})`;
+    }
+
+    const runawayBtnEl = document.getElementById("runawayBtn");
+    runawayBtnEl.addEventListener("click", evadeRunaway);
+    runawayBtnEl.addEventListener("mouseenter", () => {
+      if (state.runawayCount >= 1 && window.matchMedia("(hover: hover)").matches) {
+        evadeRunaway();
+      }
+    });
+
+    function acceptForgiveness() {
+      const btn = document.getElementById("forgiveBtn");
+      const rect = btn.getBoundingClientRect();
+      spawnPetalBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 34);
+      playBloomChord();
+      goToStage(3);
+    }
+
+    /* =========================================================================
+       7. Stage 3: Surprise Keepsake + Coupons + PNG Voucher Card Export
+       ========================================================================= */
+    function getAllCoupons() {
+      const list = [];
+      if (state.config.special && state.config.special.trim()) {
+        list.push({
+          id: "special_today",
+          title: "今日特別加碼券",
+          desc: state.config.special.trim(),
+          special: true
+        });
+      }
+      return list.concat(DEFAULT_COUPONS);
+    }
+
+    function formatTodayZh() {
+      const d = new Date();
+      return `${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日`;
+    }
+
+    function renderStage3() {
+      const theme = getTheme();
+      const cfg = state.config;
+      const surprise = (cfg.letter && cfg.letter.trim()) ? cfg.letter.trim() : theme.surpriseDefault;
+
+      document.getElementById("s3SurpriseText").textContent = surprise;
+      document.getElementById("s3DateStamp").textContent = formatTodayZh();
+      document.getElementById("s3FromName").textContent = `愛妳的 ${cfg.from}`;
+
+      const coupons = getAllCoupons();
+      // Pre-select the special coupon if provided, else first coupon
+      if (state.selectedCoupons.size === 0 && coupons.length > 0) {
+        state.selectedCoupons.add(coupons[0].id);
+      }
+
+      const container = document.getElementById("couponList");
+      container.innerHTML = "";
+      coupons.forEach(c => {
+        const selected = state.selectedCoupons.has(c.id);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "coupon-ticket" + (c.special ? " special" : "") + (selected ? " selected" : "");
+        btn.innerHTML = `
+          <div class="coupon-info">
+            <div class="coupon-tag-row">
+              <span class="coupon-name">${escapeHtml(c.title)}</span>
+              ${c.special ? '<span class="special-ribbon">今日專屬</span>' : ''}
+            </div>
+            <div class="coupon-desc">${escapeHtml(c.desc)}</div>
+          </div>
+          <span class="coupon-check" aria-hidden="true">✓</span>
+        `;
+        btn.addEventListener("click", () => {
+          if (state.selectedCoupons.has(c.id)) {
+            state.selectedCoupons.delete(c.id);
+          } else {
+            state.selectedCoupons.add(c.id);
+            playChime(783.99, 0.45, 0.055);
+          }
+          renderStage3();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function getSelectedCouponObjects() {
+      return getAllCoupons().filter(c => state.selectedCoupons.has(c.id));
+    }
+
+    function copyReplyText() {
+      const chosen = getSelectedCouponObjects();
+      if (chosen.length === 0) {
+        showToast("先點選至少一張放晴補償券吧 ❀");
+        return;
+      }
+      const note = document.getElementById("girlfriendNote").value.trim();
+      const lines = [
+        `❀ 放晴信箋回執（${formatTodayZh()}）`,
+        `好吧，看在你這麼有誠意的份上，這次就慢慢原諒你啦。`,
+        ``,
+        `我選好的補償兌換券：`
+      ];
+      chosen.forEach((c, idx) => {
+        lines.push(`${idx + 1}. 【${c.title}】${c.desc}`);
+      });
+      if (note) {
+        lines.push(``);
+        lines.push(`順便告訴你：${note}`);
+      }
+      lines.push(``);
+      lines.push(`記得認真兌現哦 ✦`);
+
+      copyTextToClipboard(lines.join("\n"), "已複製溫柔回覆，貼回聊天室交給我兌現吧 ❀");
+    }
+
+    function generateVoucherImage() {
+      const chosen = getSelectedCouponObjects();
+      if (chosen.length === 0) {
+        showToast("先點選至少一張放晴補償券吧 ❀");
+        return;
+      }
+      const note = document.getElementById("girlfriendNote").value.trim();
+      const cfg = state.config;
+
+      const W = 900, H = 1180;
+      const off = document.createElement("canvas");
+      off.width = W;
+      off.height = H;
+      const c = off.getContext("2d");
+
+      // Warm watercolor paper base
+      const bgGrad = c.createLinearGradient(0, 0, W, H);
+      bgGrad.addColorStop(0, "#FDFBF7");
+      bgGrad.addColorStop(0.52, "#F9ECE9");
+      bgGrad.addColorStop(1, "#E7F1EA");
+      c.fillStyle = bgGrad;
+      c.fillRect(0, 0, W, H);
+
+      // Soft watercolor washes
+      function drawWash(x, y, r, rgba) {
+        const g = c.createRadialGradient(x, y, 10, x, y, r);
+        g.addColorStop(0, rgba);
+        g.addColorStop(1, "rgba(255,255,255,0)");
+        c.fillStyle = g;
+        c.beginPath();
+        c.arc(x, y, r, 0, Math.PI * 2);
+        c.fill();
+      }
+      drawWash(150, 140, 280, "rgba(236, 186, 186, 0.36)");
+      drawWash(760, 980, 320, "rgba(167, 203, 180, 0.36)");
+      drawWash(740, 220, 220, "rgba(251, 228, 193, 0.34)");
+
+      // Outer subtle border frame
+      c.strokeStyle = "rgba(128, 152, 136, 0.34)";
+      c.lineWidth = 2;
+      roundRectPath(c, 42, 42, W - 84, H - 84, 30);
+      c.stroke();
+
+      // Inner translucent card
+      c.fillStyle = "rgba(255, 253, 250, 0.84)";
+      roundRectPath(c, 68, 70, W - 136, H - 140, 24);
+      c.fill();
+
+      // Header
+      c.fillStyle = "#8C9A91";
+      c.font = "500 22px 'PingFang TC', 'Noto Sans TC', sans-serif";
+      c.textAlign = "center";
+      c.fillText("SUNNY DAY VOUCHER · 放晴補償憑證", W / 2, 140);
+
+      c.fillStyle = "#38413C";
+      c.font = "500 40px 'Noto Serif TC', 'Songti TC', Georgia, serif";
+      c.fillText(`致 ${cfg.to}`, W / 2, 205);
+
+      c.fillStyle = "#6C7971";
+      c.font = "400 23px 'Noto Serif TC', 'Songti TC', Georgia, serif";
+      c.fillText("謝謝妳願意放晴，以下承諾永久有效", W / 2, 255);
+
+      // Divider
+      c.strokeStyle = "rgba(196, 158, 152, 0.45)";
+      c.lineWidth = 1.5;
+      c.beginPath();
+      c.moveTo(220, 292);
+      c.lineTo(W - 220, 292);
+      c.stroke();
+
+      // Selected Coupons
+      let y = 344;
+      const maxToDraw = chosen.slice(0, 5);
+      maxToDraw.forEach((item) => {
+        c.fillStyle = item.special ? "rgba(252, 238, 236, 0.86)" : "rgba(241, 247, 243, 0.86)";
+        c.strokeStyle = item.special ? "rgba(205, 138, 138, 0.55)" : "rgba(133, 166, 144, 0.48)";
+        c.lineWidth = 1.6;
+        c.setLineDash([8, 6]);
+        roundRectPath(c, 114, y, W - 228, 108, 18);
+        c.fill();
+        c.stroke();
+        c.setLineDash([]);
+
+        c.textAlign = "left";
+        c.fillStyle = item.special ? "#B56666" : "#4E725B";
+        c.font = "600 25px 'Noto Serif TC', 'Songti TC', Georgia, serif";
+        c.fillText(`❀  ${item.title}`, 144, y + 44);
+
+        c.fillStyle = "#58665E";
+        c.font = "400 21px 'PingFang TC', 'Noto Sans TC', sans-serif";
+        drawWrappedText(c, item.desc, 144, y + 80, W - 290, 28, 1);
+
+        y += 124;
+      });
+
+      // Optional Note
+      if (note) {
+        c.fillStyle = "rgba(255, 252, 247, 0.92)";
+        c.strokeStyle = "rgba(168, 184, 174, 0.4)";
+        c.lineWidth = 1.4;
+        roundRectPath(c, 114, y + 10, W - 228, 92, 16);
+        c.fill();
+        c.stroke();
+
+        c.textAlign = "left";
+        c.fillStyle = "#8A968E";
+        c.font = "400 19px 'PingFang TC', 'Noto Sans TC', sans-serif";
+        c.fillText("給你的悄悄話：", 142, y + 43);
+
+        c.fillStyle = "#3E4A43";
+        c.font = "500 22px 'Noto Serif TC', 'Songti TC', Georgia, serif";
+        drawWrappedText(c, note, 142, y + 78, W - 284, 28, 1);
+      }
+
+      // Footer Stamp
+      c.textAlign = "left";
+      c.fillStyle = "#8C9890";
+      c.font = "400 21px 'PingFang TC', 'Noto Sans TC', sans-serif";
+      c.fillText(`核發日期：${formatTodayZh()}`, 118, H - 112);
+
+      c.textAlign = "right";
+      c.fillStyle = "#5B7D67";
+      c.font = "500 23px 'Noto Serif TC', 'Songti TC', Georgia, serif";
+      c.fillText(`兌現人：${cfg.from}`, W - 118, H - 112);
+
+      const dataUrl = off.toDataURL("image/png");
+      const previewWrap = document.getElementById("voucherPreviewWrap");
+      const previewImg = document.getElementById("voucherPreviewImg");
+      previewImg.src = dataUrl;
+      previewWrap.classList.add("show");
+
+      // Attempt direct download
+      try {
+        const a = document.createElement("a");
+        a.href = dataUrl;
+        a.download = `放晴補償憑證_${new Date().toISOString().slice(0, 10)}.png`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        showToast("水彩憑證小卡已生成並下載 ❀");
+      } catch (e) {
+        showToast("已為妳畫好水彩憑證小卡，可長按圖片儲存 ❀");
+      }
+    }
+
+    function roundRectPath(ctx2, x, y, w, h, r) {
+      ctx2.beginPath();
+      ctx2.moveTo(x + r, y);
+      ctx2.lineTo(x + w - r, y);
+      ctx2.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx2.lineTo(x + w, y + h - r);
+      ctx2.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx2.lineTo(x + r, y + h);
+      ctx2.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx2.lineTo(x, y + r);
+      ctx2.quadraticCurveTo(x, y, x + r, y);
+      ctx2.closePath();
+    }
+
+    function drawWrappedText(ctx2, text, x, y, maxW, lineH, maxLines) {
+      let line = "";
+      let count = 0;
+      for (let i = 0; i < text.length; i++) {
+        const test = line + text[i];
+        if (ctx2.measureText(test).width > maxW && line.length > 0) {
+          count++;
+          if (count >= maxLines) {
+            ctx2.fillText(line.slice(0, -1) + "…", x, y);
+            return;
+          }
+          ctx2.fillText(line, x, y);
+          line = text[i];
+          y += lineH;
+        } else {
+          line = test;
+        }
+      }
+      ctx2.fillText(line, x, y);
+    }
+
+    function replayJourney() {
+      document.getElementById("voucherPreviewWrap").classList.remove("show");
+      goToStage(1);
+      renderStage1Content();
+    }
+
+    /* =========================================================================
+       8. Hidden Boyfriend 10-Second Customizer
+       ========================================================================= */
+    let tapCount = 0;
+    let tapTimer = null;
+    document.getElementById("secretTrigger").addEventListener("click", () => {
+      tapCount++;
+      clearTimeout(tapTimer);
+      if (tapCount >= 3) {
+        tapCount = 0;
+        openCustomizer();
+      } else {
+        tapTimer = setTimeout(() => { tapCount = 0; }, 1600);
+      }
+    });
+
+    function openCustomizer() {
+      document.getElementById("cfgTo").value = state.config.to;
+      document.getElementById("cfgFrom").value = state.config.from;
+      document.getElementById("cfgReason").value = state.config.reason;
+      document.getElementById("cfgLetter").value = state.config.letter;
+      document.getElementById("cfgSpecial").value = state.config.special;
+      updateSeedBadge();
+      updateGeneratedUrl();
+      document.getElementById("customizerModal").classList.add("open");
+    }
+
+    function closeCustomizer() {
+      document.getElementById("customizerModal").classList.remove("open");
+    }
+
+    document.getElementById("customizerModal").addEventListener("click", (e) => {
+      if (e.target.id === "customizerModal") closeCustomizer();
+    });
+
+    function applyPreset(key) {
+      const p = QUICK_PRESETS[key];
+      if (!p) return;
+      document.getElementById("cfgReason").value = p.reason;
+      document.getElementById("cfgLetter").value = p.letter;
+      document.getElementById("cfgSpecial").value = p.special;
+      updateGeneratedUrl();
+      showToast("已套用溫柔情境模板，可直接使用或微調 ✦");
+    }
+
+    function rotateSeed() {
+      state.config.seed = (state.config.seed + 1) % SEED_THEMES.length;
+      updateSeedBadge();
+      updateGeneratedUrl();
+    }
+
+    function updateSeedBadge() {
+      const idx = state.config.seed % SEED_THEMES.length;
+      document.getElementById("seedBadge").textContent = `第 ${idx + 1} 套（${SEED_THEMES[idx].name}）`;
+    }
+
+    function readCustomizerForm() {
+      const to = document.getElementById("cfgTo").value.trim() || "親愛的妳";
+      const from = document.getElementById("cfgFrom").value.trim() || "一直在妳身邊的我";
+      const reason = document.getElementById("cfgReason").value.trim();
+      const letter = document.getElementById("cfgLetter").value.trim();
+      const special = document.getElementById("cfgSpecial").value.trim();
+      const seed = state.config.seed % SEED_THEMES.length;
+      return { to, from, reason, letter, special, seed };
+    }
+
+    function buildShareUrlFromForm() {
+      const f = readCustomizerForm();
+      const payload = { t: f.to, f: f.from, v: f.seed };
+      if (f.reason) payload.r = f.reason;
+      if (f.letter) payload.l = f.letter;
+      if (f.special) payload.p = f.special;
+
+      const encoded = encodePayload(payload);
+      const base = window.location.href.split("#")[0].replace(/[?&]edit=1(&|$)/, (m, tail) => tail === "&" ? "?" : "").replace(/\?$/, "");
+      return `${base}#s=${encoded}`;
+    }
+
+    function updateGeneratedUrl() {
+      document.getElementById("generatedUrlBox").textContent = buildShareUrlFromForm();
+    }
+
+    ["cfgTo", "cfgFrom", "cfgReason", "cfgLetter", "cfgSpecial"].forEach(id => {
+      document.getElementById(id).addEventListener("input", updateGeneratedUrl);
+    });
+
+    function persistBoyfriendPrefs(f) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ to: f.to, from: f.from }));
+      } catch (e) {}
+    }
+
+    function copyShareUrl() {
+      const f = readCustomizerForm();
+      persistBoyfriendPrefs(f);
+      const url = buildShareUrlFromForm();
+      copyTextToClipboard(url, "專屬放晴連結已複製，快傳給她吧 ❀");
+    }
+
+    function previewFromCustomizer() {
+      const f = readCustomizerForm();
+      persistBoyfriendPrefs(f);
+      state.config = { ...f };
+      state.selectedCoupons.clear();
+      document.getElementById("voucherPreviewWrap").classList.remove("show");
+      closeCustomizer();
+      goToStage(1);
+      renderStage1Content();
+      showToast("已切換為她的專屬視角 ❀");
+    }
+
+    /* =========================================================================
+       9. Utilities
+       ========================================================================= */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function copyTextToClipboard(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast(successMsg);
+        }).catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast(successMsg);
+      } catch (e) {
+        showToast("請手動選取並複製文字");
+      }
+      document.body.removeChild(ta);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2700);
+    }
+
+    /* =========================================================================
+       10. Boot
+       ========================================================================= */
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+    initAmbientParticles();
+    loadInitialConfig();
+    renderStage1Content();
+    animateAmbient();
+  </script>
+</body>
+</html>
