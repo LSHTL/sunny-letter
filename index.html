@@ -1084,6 +1084,168 @@
       margin-bottom: 5px;
     }
 
+    .cloud-custom-panel {
+      padding: 12px 13px;
+      border-radius: 14px;
+      background: rgba(235, 244, 238, 0.42);
+      border: 1px solid rgba(154, 179, 162, 0.34);
+    }
+
+    .cloud-custom-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .cloud-custom-head label {
+      margin-bottom: 0;
+    }
+
+    .cloud-meta-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .cloud-count-badge {
+      font-size: 11.5px;
+      color: var(--sage-deep);
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid rgba(154, 179, 162, 0.4);
+      border-radius: 999px;
+      padding: 2px 9px;
+    }
+
+    .link-reset-btn {
+      border: none;
+      background: transparent;
+      color: var(--rose-deep, #b06c70);
+      font-size: 12px;
+      cursor: pointer;
+      padding: 2px 4px;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .link-reset-btn:hover {
+      opacity: 0.78;
+    }
+
+    .cloud-gen-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .cloud-gen-row .wc-input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .cloud-gen-row .btn {
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .cloud-edit-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 460px) {
+      .cloud-edit-grid { grid-template-columns: 1fr; }
+    }
+
+    .cloud-edit-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 6px 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(154, 179, 162, 0.42);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .cloud-edit-item:focus-within {
+      border-color: var(--sage);
+      box-shadow: 0 0 0 3px rgba(122, 158, 135, 0.14);
+    }
+
+    .cloud-edit-icon {
+      font-size: 12px;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .cloud-edit-input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-size: 12.5px;
+      font-family: inherit;
+      padding: 3px 2px;
+      outline: none;
+    }
+
+    .cloud-edit-del {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    .cloud-edit-del:hover {
+      background: rgba(212, 166, 166, 0.24);
+      color: #a6575c;
+    }
+
+    .cloud-edit-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 9px;
+      flex-wrap: wrap;
+    }
+
+    .cloud-edit-hint {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      margin: 0;
+    }
+
+    .cloud-add-btn {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px dashed var(--line-strong);
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--sage-deep);
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .cloud-add-btn:hover {
+      background: #ffffff;
+      border-color: var(--sage);
+    }
+
     .seed-row {
       display: flex;
       align-items: center;
@@ -1373,6 +1535,27 @@
       </div>
 
       <div class="field-group">
+        <div class="cloud-custom-panel">
+          <div class="cloud-custom-head">
+            <label for="cfgCloudKeywords">自訂小烏雲內容（打關鍵詞自動生成，點字可微調）</label>
+            <div class="cloud-meta-actions">
+              <span id="customCloudBadge" class="cloud-count-badge">使用預設</span>
+              <button id="resetCloudsBtn" class="link-reset-btn" type="button" onclick="resetCustomClouds()" style="display:none;">恢復預設</button>
+            </div>
+          </div>
+          <div class="cloud-gen-row">
+            <input id="cfgCloudKeywords" class="wc-input" type="text" maxlength="60" placeholder="輸入關鍵詞，例如：打遊戲、已讀不回、忘記買奶茶…" />
+            <button id="genCloudsBtn" class="btn btn-soft btn-sm" type="button" onclick="generateCloudsFromKeywords()">自動生成</button>
+          </div>
+          <div id="customCloudList" class="cloud-edit-grid" style="display:none;"></div>
+          <div class="cloud-edit-foot">
+            <p id="customCloudHint" class="cloud-edit-hint">可輸入 1～多個關鍵詞，重複按「自動生成」可換不同說法。</p>
+            <button id="addCloudRowBtn" class="cloud-add-btn" type="button" onclick="addEditorCloudRow()">＋ 手動新增一朵</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field-group">
         <label for="cfgLetter">驚喜信箋的一段專屬心裡話（通關後顯示）</label>
         <textarea id="cfgLetter" class="wc-textarea" rows="3" maxlength="260" placeholder="寫一段真誠的話，告訴她妳有多在乎她的感受…"></textarea>
       </div>
@@ -1558,27 +1741,32 @@
       lateReply: {
         reason: "剛才回覆得太慢，讓妳一個人對著螢幕等了那麼久，真的很對不起",
         letter: "謝謝妳一直惦記著我，以後無論再忙，我也會先跟妳報備一聲，不讓妳在等待裡感到孤單。今天晚上全部的時間都留給妳。",
-        special: "今晚專屬陪聊＋妳點名的一杯熱飲馬上外送"
+        special: "今晚專屬陪聊＋妳點名的一杯熱飲馬上外送",
+        keywords: "回覆太慢、已讀不回"
       },
       badTone: {
         reason: "剛才說話語氣太急、太衝了，不小心傷到了妳的心，是我最不應該的地方",
         letter: "我最該溫柔對待的人就是妳，卻把壞語氣留給了最親近的妳。謝謝妳願意等我冷靜下來認錯，以後開口前我一定先想起妳的感受。",
-        special: "無條件認錯抱抱＋帶妳去吃最喜歡的那道美食"
+        special: "無條件認錯抱抱＋帶妳去吃最喜歡的那道美食",
+        keywords: "語氣太急、講話太衝"
       },
       forgot: {
         reason: "竟然忘記了妳在意的小事與約定，讓妳的期待落空了，我真的好懊惱",
         letter: "妳說過的每一件小事其實都很重要，這次是我太粗心沒記牢。我已經認真記進備忘錄裡了，讓我加倍把這次的儀式感補回來給妳。",
-        special: "雙倍儀式感補救約會，地點時間全由妳決定"
+        special: "雙倍儀式感補救約會，地點時間全由妳決定",
+        keywords: "忘記約定、期待落空"
       },
       careless: {
         reason: "剛才太遲鈍、不夠細心，沒有第一時間察覺到妳已經委屈了",
         letter: "我知道妳常常嘴上不說，其實心裡默默期待我能懂妳。謝謝妳還願意給我機會練習成為更細心的人，接下來的時間換我好好照顧妳的心情。",
-        special: "一日專屬小管家：幫妳跑腿、按摩、滿足妳的小願望"
+        special: "一日專屬小管家：幫妳跑腿、按摩、滿足妳的小願望",
+        keywords: "太遲鈍、不夠細心"
       },
       justComfort: {
         reason: "今天讓妳受委屈了，不想讓壞情緒一直留在妳心裡",
         letter: "不管今天是什麼讓妳皺起了眉頭，都請記得妳身後永遠有我。累的時候什麼都不用想，只要靠過來，把不開心交給我替妳收好就好。",
-        special: "今晚的小驚喜甜點＋一場不趕時間的溫柔散步"
+        special: "今晚的小驚喜甜點＋一場不趕時間的溫柔散步",
+        keywords: "委屈、想被哄"
       }
     };
 
@@ -1594,6 +1782,7 @@
         reason: "",
         letter: "",
         special: "",
+        clouds: [],
         seed: 0
       },
       stage: 1,
@@ -1630,6 +1819,17 @@
     }
 
     function loadInitialConfig() {
+      // Reset to defaults so hashchange cleanly replaces previous link config
+      state.config = {
+        to: "親愛的妳",
+        from: "一直在妳身邊的我",
+        reason: "",
+        letter: "",
+        special: "",
+        clouds: [],
+        seed: 0
+      };
+
       // 1) Try localStorage defaults for boyfriend convenience
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
@@ -1656,6 +1856,9 @@
           state.config.reason = data.r || "";
           state.config.letter = data.l || "";
           state.config.special = data.p || "";
+          state.config.clouds = Array.isArray(data.c)
+            ? data.c.map(s => String(s || "").trim().slice(0, 24)).filter(Boolean).slice(0, 9)
+            : [];
           state.config.seed = Number.isInteger(data.v) ? (data.v % SEED_THEMES.length + SEED_THEMES.length) % SEED_THEMES.length : 0;
         }
       } else {
@@ -1893,7 +2096,14 @@
       const theme = getTheme();
       document.getElementById("weatherStatusText").textContent = meta.label;
 
-      state.clouds = theme.clouds.slice(0, meta.count).map((text, idx) => ({
+      const customClouds = Array.isArray(state.config.clouds)
+        ? state.config.clouds.map(s => String(s || "").trim()).filter(Boolean)
+        : [];
+      const sourceClouds = customClouds.length > 0
+        ? (level === 3 ? customClouds.slice(0, Math.max(meta.count, customClouds.length)) : customClouds.slice(0, meta.count))
+        : theme.clouds.slice(0, meta.count);
+
+      state.clouds = sourceClouds.map((text, idx) => ({
         id: "c_" + idx + "_" + Math.random().toString(36).slice(2, 6),
         text,
         dissolved: false
@@ -2426,12 +2636,431 @@
       }
     });
 
+    /* --- Custom Clouds Editor & Keyword Generator --- */
+    const MAX_CUSTOM_CLOUDS = 9;
+    let editorClouds = [];
+    let cloudGenRoll = 0;
+
+    const CLOUD_SCENARIO_PACKS = [
+      {
+        match: /回[覆復]?|已讀|不回|沒回|消失|失聯|訊息|聯絡|報備|秒回|手機|晚回|慢/,
+        clouds: [
+          "訊息等了好久都沒回",
+          "一直看手機的小失落",
+          "被已讀不回的小委屈",
+          "忙起來就忘記先報備",
+          "一個人對著螢幕發呆",
+          "覺得自己被冷落了",
+          "想被你第一時間找",
+          "沒收到回覆的那股悶氣",
+          "明明在線卻沒回我的氣",
+          "盯著對話框等了好久"
+        ]
+      },
+      {
+        match: /遊戲|打電動|電動|開黑|排位|上分|手遊|打機|主機/,
+        clouds: [
+          "只顧著打遊戲不理我",
+          "遊戲好像比我還重要",
+          "講話都沒在專心聽",
+          "被晾在旁邊的小委屈",
+          "說完這把又等了好久",
+          "想要你放下手把抱我",
+          "為了螢幕忽略我的心情",
+          "連頭都沒抬一下的委屈",
+          "排位贏了卻惹我生氣了"
+        ]
+      },
+      {
+        match: /語氣|口氣|太兇|兇|吵架|脾氣|不耐煩|大聲|嘴硬|講道理|說話|太衝|冷戰/,
+        clouds: [
+          "剛剛那句話真的太衝了",
+          "明明委屈還被兇了一下",
+          "不想聽你只講大道理",
+          "語氣太急讓人好難過",
+          "覺得沒被你溫柔對待",
+          "嘴硬不肯先低頭的悶氣",
+          "心裡堵著委屈說不出口",
+          "明明很在乎卻越吵越悶",
+          "想要溫柔語氣不要講道理"
+        ]
+      },
+      {
+        match: /遲到|放鴿子|爽約|等太久|晚到|晚回家|回家晚|太晚|不準時|沒準時/,
+        clouds: [
+          "一個人等了好久的失落",
+          "說好的時間又遲到了",
+          "精心準備的心情被打亂",
+          "等不到你的那股悶氣",
+          "吹著風等你的小委屈",
+          "覺得約定沒被放第一",
+          "太晚回家讓人又氣又擔心",
+          "看時間越看越委屈",
+          "說好的見面等了好久"
+        ]
+      },
+      {
+        match: /紀念日|生日|節日|儀式感|週年|情人節/,
+        clouds: [
+          "特別的日子被粗心錯過",
+          "期待了好久的儀式感落空",
+          "明明提醒過還是忘記了",
+          "想被你牢牢記在心裡",
+          "為了今天準備好久的小失落",
+          "覺得特別的日子沒被重視",
+          "想聽你補一句最甜的祝福",
+          "有點失落也有點委屈"
+        ]
+      },
+      {
+        match: /忘記|忘了|約定|答應|承諾|沒記住|粗心|漏掉/,
+        clouds: [
+          "說好的小事竟然忘了",
+          "期待了好久卻落空了",
+          "覺得沒把我的話放心上",
+          "怎麼又把這件事忘了",
+          "明明提醒過還是漏掉了",
+          "想被你牢牢記在心裡",
+          "答應過的事沒做到的小失落",
+          "粗心大意讓人氣呼呼"
+        ]
+      },
+      {
+        match: /加班|工作|太忙|開會|沒陪|陪|沒時間|忽略|冷落|孤單/,
+        clouds: [
+          "忙起來就把我忘在身後",
+          "好久沒好好陪我說話",
+          "知道你忙但還是好想你",
+          "一個人待著的小孤單",
+          "想要你專心陪我的時間",
+          "怕打擾你只好把委屈吞下",
+          "想被放進今天的優先順位",
+          "連好好抱一下的時間都沒有"
+        ]
+      },
+      {
+        match: /吃飯|宵夜|奶茶|飲料|甜點|餓|餐廳|外送|美食|蛋糕|買錯|忘記買|吃/,
+        clouds: [
+          "說好要吃的美食落空了",
+          "肚子餓又氣呼呼的小烏雲",
+          "最想吃的那一口沒買到",
+          "吃飯計畫被打亂的小失落",
+          "餓肚子的時候最容易委屈",
+          "需要用甜甜的食物哄回來",
+          "快用好吃的把我收買吧",
+          "期待的美味突然飛走了"
+        ]
+      },
+      {
+        match: /睡著|熬夜|晚睡|掛電話|晚安|早安|睡過頭|賴床/,
+        clouds: [
+          "還沒說晚安人就消失了",
+          "熬夜讓人擔心又生氣",
+          "等不到晚安的小失落",
+          "說好陪我卻先去見周公",
+          "睡過頭打亂原本的計畫",
+          "沒收到早安晚安的空落感",
+          "想要睡前被你好好哄一下",
+          "醒來發現你根本沒回訊息"
+        ]
+      },
+      {
+        match: /喝酒|應酬|聚會|朋友|出門|酒|酒吧|麻將|唱K/,
+        clouds: [
+          "出門聚會忘了先報備",
+          "聯繫不到人的擔心與生氣",
+          "怕你喝太多又不敢碎念",
+          "等到太晚心裡七上八下",
+          "只想知道你平安才安心",
+          "回來要先給一個大擁抱",
+          "覺得自己被排在後面了",
+          "玩得太開心就忘記我了"
+        ]
+      },
+      {
+        match: /拍照|拍醜|敷衍|沒誇|遲鈍|木頭|不懂|沒察覺|細節|細心|走太快|沒牽手/,
+        clouds: [
+          "怎麼可以這麼像大木頭",
+          "根本沒察覺我已經不開心",
+          "敷衍的反應讓人更氣了",
+          "精心準備卻沒被好好誇獎",
+          "明明給了提示還是沒聽懂",
+          "想要你多一點細心與偏愛",
+          "氣你太遲鈍又捨不得真氣",
+          "連我的小心思都沒發現"
+        ]
+      },
+      {
+        match: /異性|吃醋|嫉妒|邊界感|安全感|前任|女生|聊天|曖昧/,
+        clouds: [
+          "心裡酸溜溜的小醋罈",
+          "突然有點缺乏安全感",
+          "想要你給滿明顯的偏愛",
+          "看見不開心的事悶在心裡",
+          "希望你只對我一個人特別",
+          "吃醋的時候更想被緊抱",
+          "快用行動給我滿滿安全感",
+          "不准對別人比對我還好"
+        ]
+      },
+      {
+        match: /生病|生理期|經痛|頭痛|不舒服|累|壓力|委屈|難過|想哭|被哄|哄/,
+        clouds: [
+          "不舒服的時候還被忽略",
+          "累了一天只想靠在你肩上",
+          "今天的心情特別容易委屈",
+          "需要雙倍溫柔與熱飲照顧",
+          "什麼都不想管只想被哄",
+          "委屈攢了一整天快滿出來",
+          "需要一個不講道理的長擁抱",
+          "今天只想當被你寵著的小朋友"
+        ]
+      }
+    ];
+
+    const CLOUD_DYNAMIC_TEMPLATES = [
+      (kw) => `關於「${kw}」的小委屈`,
+      (kw) => `因為${kw}掉下去的心情`,
+      (kw) => `想到${kw}還是有點氣呼呼`,
+      (kw) => `為了${kw}悶悶不樂的小烏雲`,
+      (kw) => `${kw}這件事真的太讓人失落`,
+      (kw) => `在${kw}上想被你多在乎一點`,
+      (kw) => `因為${kw}想被你認真哄一下`,
+      (kw) => `對${kw}還有一點小耿耿於懷`
+    ];
+
+    const CLOUD_UNIVERSAL_POOL = [
+      "心裡悶悶的小烏雲",
+      "沒被好好接住的小委屈",
+      "想要被你認真哄一下",
+      "明明很在乎卻說不出口",
+      "需要一個很長的擁抱",
+      "覺得剛剛沒被放第一位",
+      "想聽一句認真的對不起",
+      "氣呼呼但還是想被你抱"
+    ];
+
+    function parseKeywords(raw) {
+      return String(raw || "")
+        .split(/[、,，/／;；\s\n+＋]+/)
+        .map(s => s.replace(/^["'「『（(]+|["'」』）)]+$/g, "").trim())
+        .filter(Boolean)
+        .filter((item, idx, arr) => arr.indexOf(item) === idx)
+        .slice(0, 6);
+    }
+
+    function buildCloudsFromKeywordInput(rawInput, roll) {
+      const targetCount = 7;
+      const keywords = parseKeywords(rawInput);
+      const result = [];
+      const seen = new Set();
+
+      const pushUnique = (text) => {
+        const clean = String(text || "").trim().slice(0, 24);
+        if (!clean || seen.has(clean) || result.length >= targetCount) return false;
+        seen.add(clean);
+        result.push(clean);
+        return true;
+      };
+
+      // 1. Collect matching scenario packs for each keyword
+      const matchedPacks = [];
+      const unmatchedKeywords = [];
+      const kwMatchesMap = new Map();
+
+      keywords.forEach((kw) => {
+        const packsForKw = CLOUD_SCENARIO_PACKS.filter(p => p.match.test(kw));
+        if (packsForKw.length > 0) {
+          kwMatchesMap.set(kw, packsForKw);
+          packsForKw.forEach(p => {
+            if (!matchedPacks.includes(p)) matchedPacks.push(p);
+          });
+        } else {
+          unmatchedKeywords.push(kw);
+        }
+      });
+
+      // 2. Always weave user's actual keywords into clouds so customization feels personal
+      const tplLen = CLOUD_DYNAMIC_TEMPLATES.length;
+      keywords.forEach((kw, kIdx) => {
+        const hasPack = kwMatchesMap.has(kw);
+        const packAlreadyContainsKw = hasPack && kwMatchesMap.get(kw).some(p =>
+          p.clouds.some(c => c.includes(kw))
+        );
+
+        // If user entered a descriptive phrase (8-20 chars), include it directly once
+        if (kw.length >= 8 && kw.length <= 20) {
+          pushUnique(kw);
+          return;
+        }
+
+        const shortKw = kw.length > 10 ? kw.slice(0, 10) : kw;
+        const slotsForKw = !hasPack
+          ? (keywords.length === 1 ? 3 : 2)
+          : (packAlreadyContainsKw ? (roll % 2 === 1 ? 1 : 0) : 1);
+
+        for (let s = 0; s < slotsForKw; s++) {
+          const tIdx = (roll * 2 + kIdx * 3 + s) % tplLen;
+          pushUnique(CLOUD_DYNAMIC_TEMPLATES[tIdx](shortKw));
+        }
+      });
+
+      // 3. Interleave clouds from matched scenario packs for rich, empathetic variety
+      if (matchedPacks.length > 0) {
+        let round = 0;
+        while (result.length < targetCount && round < 10) {
+          let addedAny = false;
+          for (let pIdx = 0; pIdx < matchedPacks.length && result.length < targetCount; pIdx++) {
+            const list = matchedPacks[pIdx].clouds;
+            const cIdx = (round + roll * 2 + pIdx) % list.length;
+            if (pushUnique(list[cIdx])) addedAny = true;
+          }
+          if (!addedAny) break;
+          round++;
+        }
+      }
+
+      // 4. If user entered custom keywords with no scenario pack match, add one more woven variation if room
+      if (unmatchedKeywords.length > 0 && result.length < targetCount - 2) {
+        unmatchedKeywords.forEach((kw, idx) => {
+          if (result.length >= targetCount - 2) return;
+          const shortKw = kw.length > 10 ? kw.slice(0, 10) : kw;
+          const tIdx = (roll * 3 + idx + 4) % tplLen;
+          pushUnique(CLOUD_DYNAMIC_TEMPLATES[tIdx](shortKw));
+        });
+      }
+
+      // 5. Top up remaining slots with gentle universal clouds
+      for (let i = 0; i < CLOUD_UNIVERSAL_POOL.length && result.length < targetCount; i++) {
+        const uIdx = (i + roll * 2) % CLOUD_UNIVERSAL_POOL.length;
+        pushUnique(CLOUD_UNIVERSAL_POOL[uIdx]);
+      }
+
+      return result;
+    }
+
+    function renderCustomCloudEditor() {
+      const listEl = document.getElementById("customCloudList");
+      const badgeEl = document.getElementById("customCloudBadge");
+      const resetBtn = document.getElementById("resetCloudsBtn");
+      const addBtn = document.getElementById("addCloudRowBtn");
+      const validCount = editorClouds.map(s => s.trim()).filter(Boolean).length;
+
+      if (editorClouds.length === 0) {
+        listEl.style.display = "none";
+        listEl.innerHTML = "";
+        badgeEl.textContent = "使用預設";
+        resetBtn.style.display = "none";
+      } else {
+        listEl.style.display = "grid";
+        listEl.innerHTML = "";
+        badgeEl.textContent = `已自訂 ${validCount} 朵`;
+        resetBtn.style.display = "inline-block";
+
+        editorClouds.forEach((text, idx) => {
+          const item = document.createElement("div");
+          item.className = "cloud-edit-item";
+
+          const icon = document.createElement("span");
+          icon.className = "cloud-edit-icon";
+          icon.textContent = "☁";
+
+          const input = document.createElement("input");
+          input.type = "text";
+          input.className = "cloud-edit-input";
+          input.maxLength = 24;
+          input.value = text;
+          input.placeholder = `第 ${idx + 1} 朵小烏雲…`;
+          input.setAttribute("aria-label", `第 ${idx + 1} 朵小烏雲內容`);
+          input.addEventListener("input", (e) => {
+            editorClouds[idx] = e.target.value;
+            const liveCount = editorClouds.map(s => s.trim()).filter(Boolean).length;
+            badgeEl.textContent = liveCount > 0 ? `已自訂 ${liveCount} 朵` : "使用預設";
+            updateGeneratedUrl();
+          });
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "cloud-edit-del";
+          delBtn.textContent = "×";
+          delBtn.title = "刪除這朵烏雲";
+          delBtn.setAttribute("aria-label", `刪除第 ${idx + 1} 朵小烏雲`);
+          delBtn.addEventListener("click", () => {
+            editorClouds.splice(idx, 1);
+            renderCustomCloudEditor();
+            updateGeneratedUrl();
+          });
+
+          item.appendChild(icon);
+          item.appendChild(input);
+          item.appendChild(delBtn);
+          listEl.appendChild(item);
+        });
+      }
+
+      addBtn.style.display = editorClouds.length >= MAX_CUSTOM_CLOUDS ? "none" : "inline-block";
+    }
+
+    function generateCloudsFromKeywords(silent) {
+      const kwInput = document.getElementById("cfgCloudKeywords");
+      let raw = kwInput.value.trim();
+      if (!raw) {
+        const reasonVal = document.getElementById("cfgReason").value.trim();
+        if (reasonVal) {
+          raw = reasonVal;
+        } else {
+          if (!silent) {
+            showToast("請先輸入關鍵詞（例如：打遊戲、遲到、忘記買奶茶）");
+            kwInput.focus();
+          }
+          return;
+        }
+      }
+
+      editorClouds = buildCloudsFromKeywordInput(raw, cloudGenRoll);
+      cloudGenRoll++;
+      renderCustomCloudEditor();
+      updateGeneratedUrl();
+      if (!silent) {
+        showToast("已自動生成 7 朵專屬小烏雲，點任意文字都可微調 ☁");
+      }
+    }
+
+    function addEditorCloudRow() {
+      if (editorClouds.length >= MAX_CUSTOM_CLOUDS) {
+        showToast(`最多可自訂 ${MAX_CUSTOM_CLOUDS} 朵小烏雲哦`);
+        return;
+      }
+      editorClouds.push("");
+      renderCustomCloudEditor();
+      updateGeneratedUrl();
+      const inputs = document.querySelectorAll("#customCloudList .cloud-edit-input");
+      if (inputs.length > 0) inputs[inputs.length - 1].focus();
+    }
+
+    function resetCustomClouds() {
+      editorClouds = [];
+      document.getElementById("cfgCloudKeywords").value = "";
+      renderCustomCloudEditor();
+      updateGeneratedUrl();
+      showToast("已恢復使用文藝台詞預設小烏雲 ☁");
+    }
+
+    document.getElementById("cfgCloudKeywords").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        generateCloudsFromKeywords();
+      }
+    });
+
     function openCustomizer() {
       document.getElementById("cfgTo").value = state.config.to;
       document.getElementById("cfgFrom").value = state.config.from;
       document.getElementById("cfgReason").value = state.config.reason;
       document.getElementById("cfgLetter").value = state.config.letter;
       document.getElementById("cfgSpecial").value = state.config.special;
+      editorClouds = Array.isArray(state.config.clouds) ? [...state.config.clouds] : [];
+      renderCustomCloudEditor();
       updateSeedBadge();
       updateGeneratedUrl();
       document.getElementById("customizerModal").classList.add("open");
@@ -2451,8 +3080,12 @@
       document.getElementById("cfgReason").value = p.reason;
       document.getElementById("cfgLetter").value = p.letter;
       document.getElementById("cfgSpecial").value = p.special;
+      if (p.keywords) {
+        document.getElementById("cfgCloudKeywords").value = p.keywords;
+        generateCloudsFromKeywords(true);
+      }
       updateGeneratedUrl();
-      showToast("已套用溫柔情境模板，可直接使用或微調 ✦");
+      showToast("已套用溫柔情境模板與對應小烏雲，可自由微調 ✦");
     }
 
     function rotateSeed() {
@@ -2472,8 +3105,12 @@
       const reason = document.getElementById("cfgReason").value.trim();
       const letter = document.getElementById("cfgLetter").value.trim();
       const special = document.getElementById("cfgSpecial").value.trim();
+      const clouds = editorClouds
+        .map(s => String(s || "").trim().slice(0, 24))
+        .filter(Boolean)
+        .slice(0, MAX_CUSTOM_CLOUDS);
       const seed = state.config.seed % SEED_THEMES.length;
-      return { to, from, reason, letter, special, seed };
+      return { to, from, reason, letter, special, clouds, seed };
     }
 
     function buildShareUrlFromForm() {
@@ -2482,6 +3119,7 @@
       if (f.reason) payload.r = f.reason;
       if (f.letter) payload.l = f.letter;
       if (f.special) payload.p = f.special;
+      if (f.clouds && f.clouds.length > 0) payload.c = f.clouds;
 
       const encoded = encodePayload(payload);
       const base = window.location.href.split("#")[0].replace(/[?&]edit=1(&|$)/, (m, tail) => tail === "&" ? "?" : "").replace(/\?$/, "");
@@ -2512,7 +3150,7 @@
     function previewFromCustomizer() {
       const f = readCustomizerForm();
       persistBoyfriendPrefs(f);
-      state.config = { ...f };
+      state.config = { ...f, clouds: [...f.clouds] };
       state.selectedCoupons.clear();
       document.getElementById("voucherPreviewWrap").classList.remove("show");
       closeCustomizer();
@@ -2571,6 +3209,16 @@
        10. Boot
        ========================================================================= */
     window.addEventListener("resize", resizeCanvas);
+    window.addEventListener("hashchange", () => {
+      loadInitialConfig();
+      state.selectedCoupons.clear();
+      document.getElementById("voucherPreviewWrap").classList.remove("show");
+      if (window.location.hash !== "#edit") {
+        closeCustomizer();
+        goToStage(1);
+        renderStage1Content();
+      }
+    });
     resizeCanvas();
     initAmbientParticles();
     loadInitialConfig();
