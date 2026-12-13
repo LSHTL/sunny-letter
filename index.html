@@ -1400,16 +1400,23 @@
     }
 
     .generated-url-box {
-      padding: 10px 12px;
+      padding: 8px 11px;
       border-radius: 12px;
       background: #f4f6f4;
       border: 1px solid var(--line);
-      font-size: 12px;
+      font-size: 11.5px;
+      line-height: 1.45;
       color: var(--ink-soft);
       word-break: break-all;
       margin-bottom: 14px;
-      max-height: 76px;
+      max-height: 52px;
       overflow-y: auto;
+      cursor: pointer;
+    }
+
+    .generated-url-box:hover {
+      border-color: var(--sage);
+      background: #eef4ef;
     }
 
     .sheet-actions {
@@ -1730,8 +1737,11 @@
       </div>
 
       <div class="field-group">
-        <label>專屬分享連結預覽</label>
-        <div id="generatedUrlBox" class="generated-url-box"></div>
+        <div class="cloud-custom-head">
+          <label>專屬分享連結預覽（點框也可複製）</label>
+          <span id="urlLenBadge" class="cloud-count-badge">精簡版</span>
+        </div>
+        <div id="generatedUrlBox" class="generated-url-box" onclick="copyShareUrl()" title="點擊直接複製專屬連結"></div>
       </div>
 
       <div class="sheet-actions">
@@ -1956,21 +1966,56 @@
       audioCtx: null
     };
 
+    const QUICK_PRESET_KEYS = ["lateReply", "badTone", "forgot", "careless", "justComfort"];
+
+    let _builtInCloudDict = null;
+    let _builtInCloudIndex = null;
+    function getBuiltInCloudDict() {
+      if (_builtInCloudDict) return { dict: _builtInCloudDict, index: _builtInCloudIndex };
+      const dict = [];
+      const index = new Map();
+      const add = (text) => {
+        const clean = String(text || "").trim();
+        if (!clean || index.has(clean)) return;
+        index.set(clean, dict.length);
+        dict.push(clean);
+      };
+      if (typeof CLOUD_SCENARIO_PACKS !== "undefined") {
+        CLOUD_SCENARIO_PACKS.forEach(p => p.clouds.forEach(add));
+      }
+      if (typeof CLOUD_UNIVERSAL_POOL !== "undefined") {
+        CLOUD_UNIVERSAL_POOL.forEach(add);
+      }
+      SEED_THEMES.forEach(t => t.clouds.forEach(add));
+      _builtInCloudDict = dict;
+      _builtInCloudIndex = index;
+      return { dict, index };
+    }
+
+    function bytesToBase64Url(bytes) {
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function base64UrlToBytes(str) {
+      let base64 = str.replace(/-/g, "+").replace(/_/g, "/");
+      while (base64.length % 4) base64 += "=";
+      const bin = atob(base64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes;
+    }
+
     function encodePayload(obj) {
       const json = JSON.stringify(obj);
       const bytes = new TextEncoder().encode(json);
-      let bin = "";
-      bytes.forEach(b => { bin += String.fromCharCode(b); });
-      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      return bytesToBase64Url(bytes);
     }
 
     function decodePayload(str) {
       try {
-        let base64 = str.replace(/-/g, "+").replace(/_/g, "/");
-        while (base64.length % 4) base64 += "=";
-        const bin = atob(base64);
-        const bytes = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const bytes = base64UrlToBytes(str);
         const json = new TextDecoder().decode(bytes);
         return JSON.parse(json);
       } catch (e) {
@@ -1978,7 +2023,93 @@
       }
     }
 
-    function loadInitialConfig() {
+    async function compressPayloadDeflate(obj) {
+      if (typeof CompressionStream !== "function" || typeof DecompressionStream !== "function") {
+        return null;
+      }
+      try {
+        const bytes = new TextEncoder().encode(JSON.stringify(obj));
+        const cs = new CompressionStream("deflate-raw");
+        const writer = cs.writable.getWriter();
+        writer.write(bytes);
+        writer.close();
+        const outBuf = await new Response(cs.readable).arrayBuffer();
+        return bytesToBase64Url(new Uint8Array(outBuf));
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function decompressPayloadDeflate(str) {
+      if (typeof DecompressionStream !== "function") return null;
+      try {
+        const bytes = base64UrlToBytes(str);
+        const ds = new DecompressionStream("deflate-raw");
+        const writer = ds.writable.getWriter();
+        writer.write(bytes);
+        writer.close();
+        const outBuf = await new Response(ds.readable).arrayBuffer();
+        const json = new TextDecoder().decode(new Uint8Array(outBuf));
+        return JSON.parse(json);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function resolvePresetField(val, fieldName) {
+      if (Number.isInteger(val) && QUICK_PRESET_KEYS[val]) {
+        const p = QUICK_PRESETS[QUICK_PRESET_KEYS[val]];
+        return (p && p[fieldName]) || "";
+      }
+      return typeof val === "string" ? val : "";
+    }
+
+    function applyDecodedPayloadToConfig(data) {
+      if (!data || typeof data !== "object") return;
+      const { dict } = getBuiltInCloudDict();
+      state.config.to = data.t || state.config.to;
+      state.config.from = data.f || state.config.from;
+      state.config.reason = resolvePresetField(data.r, "reason");
+      state.config.letter = resolvePresetField(data.l, "letter");
+      state.config.special = resolvePresetField(data.p, "special");
+      state.config.clouds = Array.isArray(data.c)
+        ? data.c
+            .map(item => {
+              if (Number.isInteger(item) && item >= 0 && item < dict.length) {
+                return dict[item];
+              }
+              return String(item || "").trim().slice(0, 24);
+            })
+            .filter(Boolean)
+            .slice(0, 9)
+        : [];
+      if (Array.isArray(data.q)) {
+        state.config.coupons = data.q
+          .slice(0, 10)
+          .map((item, idx) => {
+            if (Number.isInteger(item) && DEFAULT_COUPONS[item]) {
+              return { id: "cc_" + idx, title: DEFAULT_COUPONS[item].title, desc: DEFAULT_COUPONS[item].desc };
+            }
+            if (Array.isArray(item)) {
+              const title = String(item[0] || "").trim().slice(0, 20);
+              const desc = String(item[1] || "").trim().slice(0, 48);
+              return (title || desc) ? { id: "cc_" + idx, title: title || "專屬補償券", desc } : null;
+            }
+            if (item && typeof item === "object") {
+              const title = String(item.title || "").trim().slice(0, 20);
+              const desc = String(item.desc || "").trim().slice(0, 48);
+              return (title || desc) ? { id: "cc_" + idx, title: title || "專屬補償券", desc } : null;
+            }
+            return null;
+          })
+          .filter(Boolean);
+      } else {
+        state.config.coupons = null;
+      }
+      state.config.seed = Number.isInteger(data.v) ? (data.v % SEED_THEMES.length + SEED_THEMES.length) % SEED_THEMES.length : 0;
+    }
+
+    async function loadInitialConfig() {
       // Reset to defaults so hashchange cleanly replaces previous link config
       state.config = {
         to: "親愛的妳",
@@ -2000,48 +2131,28 @@
         }
       } catch (e) {}
 
-      // 2) Override with URL hash payload (#s=...) or query (?s=...)
+      // 2) Override with compressed (#z= / ?z=) or raw (#s= / ?s=) payload
       const hash = window.location.hash || "";
       const params = new URLSearchParams(window.location.search);
-      let encoded = params.get("s");
-      if (!encoded && hash.includes("s=")) {
-        const m = hash.match(/s=([A-Za-z0-9\-_]+)/);
-        if (m) encoded = m[1];
+
+      let zEncoded = params.get("z");
+      if (!zEncoded && hash.includes("z=")) {
+        const mz = hash.match(/z=([A-Za-z0-9\-_]+)/);
+        if (mz) zEncoded = mz[1];
       }
 
-      if (encoded) {
-        const data = decodePayload(encoded);
-        if (data && typeof data === "object") {
-          state.config.to = data.t || state.config.to;
-          state.config.from = data.f || state.config.from;
-          state.config.reason = data.r || "";
-          state.config.letter = data.l || "";
-          state.config.special = data.p || "";
-          state.config.clouds = Array.isArray(data.c)
-            ? data.c.map(s => String(s || "").trim().slice(0, 24)).filter(Boolean).slice(0, 9)
-            : [];
-          if (Array.isArray(data.q)) {
-            state.config.coupons = data.q
-              .slice(0, 10)
-              .map((item, idx) => {
-                if (Array.isArray(item)) {
-                  const title = String(item[0] || "").trim().slice(0, 20);
-                  const desc = String(item[1] || "").trim().slice(0, 48);
-                  return (title || desc) ? { id: "cc_" + idx, title: title || "專屬補償券", desc } : null;
-                }
-                if (item && typeof item === "object") {
-                  const title = String(item.title || "").trim().slice(0, 20);
-                  const desc = String(item.desc || "").trim().slice(0, 48);
-                  return (title || desc) ? { id: "cc_" + idx, title: title || "專屬補償券", desc } : null;
-                }
-                return null;
-              })
-              .filter(Boolean);
-          } else {
-            state.config.coupons = null;
-          }
-          state.config.seed = Number.isInteger(data.v) ? (data.v % SEED_THEMES.length + SEED_THEMES.length) % SEED_THEMES.length : 0;
-        }
+      let sEncoded = params.get("s");
+      if (!sEncoded && hash.includes("s=")) {
+        const ms = hash.match(/s=([A-Za-z0-9\-_]+)/);
+        if (ms) sEncoded = ms[1];
+      }
+
+      if (zEncoded) {
+        const data = await decompressPayloadDeflate(zEncoded);
+        applyDecodedPayloadToConfig(data);
+      } else if (sEncoded) {
+        const data = decodePayload(sEncoded);
+        applyDecodedPayloadToConfig(data);
       } else {
         // Gentle daily variation when opened directly without custom link
         const dayIndex = new Date().getDate() % SEED_THEMES.length;
@@ -3208,11 +3319,7 @@
       if (state.stage === 3) renderStage3();
       renderSeedPreview();
 
-      const url = buildShareUrlFromForm();
-      document.getElementById("generatedUrlBox").textContent = url;
-      if (opts.updateUrlBar) {
-        syncAddressBarToShareUrl(url);
-      }
+      const url = updateGeneratedUrl({ updateUrlBar: Boolean(opts.updateUrlBar) });
       return { form: f, url };
     }
 
@@ -3670,24 +3777,103 @@
       return { to, from, reason, letter, special, clouds, coupons, seed };
     }
 
-    function buildShareUrlFromForm() {
-      const f = readCustomizerForm();
-      const payload = { t: f.to, f: f.from, v: f.seed };
-      if (f.reason) payload.r = f.reason;
-      if (f.letter) payload.l = f.letter;
-      if (f.special) payload.p = f.special;
-      if (f.clouds && f.clouds.length > 0) payload.c = f.clouds;
-      if (Array.isArray(f.coupons)) {
-        payload.q = f.coupons.map(c => c.desc ? [c.title, c.desc] : [c.title]);
+    let latestShareUrl = "";
+    let latestShareKey = "";
+    let urlCompressSeq = 0;
+
+    function getShareBaseUrl() {
+      return window.location.href
+        .split("#")[0]
+        .replace(/[?&]edit=1(&|$)/, (m, tail) => tail === "&" ? "?" : "")
+        .replace(/\?$/, "");
+    }
+
+    function encodePresetField(val, fieldName) {
+      if (!val) return null;
+      const idx = QUICK_PRESET_KEYS.findIndex(k => QUICK_PRESETS[k] && QUICK_PRESETS[k][fieldName] === val);
+      return idx >= 0 ? idx : val;
+    }
+
+    function buildCompactPayload(f) {
+      const { index } = getBuiltInCloudDict();
+      const payload = {};
+      if (f.to && f.to !== "親愛的妳") payload.t = f.to;
+      if (f.from && f.from !== "一直在妳身邊的我") payload.f = f.from;
+      if (f.seed !== 0) payload.v = f.seed;
+
+      const rVal = encodePresetField(f.reason, "reason");
+      if (rVal !== null) payload.r = rVal;
+      const lVal = encodePresetField(f.letter, "letter");
+      if (lVal !== null) payload.l = lVal;
+      const pVal = encodePresetField(f.special, "special");
+      if (pVal !== null) payload.p = pVal;
+
+      if (f.clouds && f.clouds.length > 0) {
+        payload.c = f.clouds.map(text => index.has(text) ? index.get(text) : text);
       }
 
+      if (Array.isArray(f.coupons)) {
+        payload.q = f.coupons.map(c => {
+          const dIdx = DEFAULT_COUPONS.findIndex(d => d.title === c.title && d.desc === c.desc);
+          if (dIdx >= 0) return dIdx;
+          return c.desc ? [c.title, c.desc] : [c.title];
+        });
+      }
+
+      return payload;
+    }
+
+    function buildShareUrlFromForm() {
+      const f = readCustomizerForm();
+      const payload = buildCompactPayload(f);
+      const base = getShareBaseUrl();
       const encoded = encodePayload(payload);
-      const base = window.location.href.split("#")[0].replace(/[?&]edit=1(&|$)/, (m, tail) => tail === "&" ? "?" : "").replace(/\?$/, "");
       return `${base}#s=${encoded}`;
     }
 
-    function updateGeneratedUrl() {
-      document.getElementById("generatedUrlBox").textContent = buildShareUrlFromForm();
+    function renderUrlPreview(url, isCompressed) {
+      const box = document.getElementById("generatedUrlBox");
+      const badge = document.getElementById("urlLenBadge");
+      if (box) box.textContent = url;
+      if (badge) {
+        badge.textContent = `${isCompressed ? "已壓縮 · " : "精簡版 · "}${url.length} 字元`;
+      }
+    }
+
+    function updateGeneratedUrl(options) {
+      const opts = options || {};
+      const f = readCustomizerForm();
+      const payload = buildCompactPayload(f);
+      const payloadKey = JSON.stringify(payload);
+      const base = getShareBaseUrl();
+
+      if (latestShareKey === payloadKey && latestShareUrl) {
+        renderUrlPreview(latestShareUrl, latestShareUrl.includes("#z="));
+        if (opts.updateUrlBar) syncAddressBarToShareUrl(latestShareUrl);
+        return latestShareUrl;
+      }
+
+      const rawEncoded = encodePayload(payload);
+      const rawUrl = `${base}#s=${rawEncoded}`;
+      latestShareKey = payloadKey;
+      latestShareUrl = rawUrl;
+      renderUrlPreview(rawUrl, false);
+      if (opts.updateUrlBar) syncAddressBarToShareUrl(rawUrl);
+
+      const seq = ++urlCompressSeq;
+      compressPayloadDeflate(payload).then((zEncoded) => {
+        if (seq !== urlCompressSeq || latestShareKey !== payloadKey) return;
+        if (zEncoded && zEncoded.length + 2 < rawEncoded.length) {
+          const zUrl = `${base}#z=${zEncoded}`;
+          latestShareUrl = zUrl;
+          renderUrlPreview(zUrl, true);
+          if (opts.updateUrlBar || !document.getElementById("customizerModal").classList.contains("open")) {
+            syncAddressBarToShareUrl(zUrl);
+          }
+        }
+      });
+
+      return rawUrl;
     }
 
     ["cfgTo", "cfgFrom", "cfgReason", "cfgLetter", "cfgSpecial"].forEach(id => {
@@ -3707,7 +3893,7 @@
       ensureCloudsFromKeywordsIfPending();
       const { url } = syncCustomizerLive({ updateUrlBar: true });
       customizerDirty = false;
-      copyTextToClipboard(url, "專屬放晴連結已複製，畫面也已同步更新 ❀");
+      copyTextToClipboard(url, "精簡專屬連結已複製，畫面也已同步更新 ❀");
     }
 
     function previewFromCustomizer() {
@@ -3772,14 +3958,14 @@
        10. Boot
        ========================================================================= */
     window.addEventListener("resize", resizeCanvas);
-    window.addEventListener("hashchange", () => {
+    window.addEventListener("hashchange", async () => {
       if (cloudKwTimer) {
         clearTimeout(cloudKwTimer);
         cloudKwTimer = null;
       }
       customizerDirty = false;
       document.getElementById("cfgCloudKeywords").value = "";
-      loadInitialConfig();
+      await loadInitialConfig();
       state.selectedCoupons.clear();
       document.getElementById("voucherPreviewWrap").classList.remove("show");
       if (window.location.hash !== "#edit") {
@@ -3790,9 +3976,10 @@
     });
     resizeCanvas();
     initAmbientParticles();
-    loadInitialConfig();
-    renderStage1Content();
     animateAmbient();
+    loadInitialConfig().then(() => {
+      renderStage1Content();
+    });
   </script>
 </body>
 </html>
