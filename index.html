@@ -1603,9 +1603,9 @@
         </article>
 
         <h3 class="section-heading">請挑選妳的放晴補償券</h3>
-        <p class="section-sub">可以多選幾張，只要妳點亮了，我一定認真兌現</p>
+        <p class="section-sub">選一張妳此刻最想要的，只要妳點亮了，我一定認真兌現</p>
 
-        <div id="couponList" class="coupon-list"></div>
+        <div id="couponList" class="coupon-list" role="radiogroup" aria-label="放晴補償兌換券"></div>
 
         <div class="reply-box">
           <label for="girlfriendNote">順便留一句話給我（例如想喝什麼、想吃哪一家，或一個溫柔的命令）</label>
@@ -1813,7 +1813,7 @@
           "「天空亮起來了，願妳此刻的眉頭也輕輕舒展。」"
         ],
         apologyBody: "寫這封信的時候，我反覆回想了剛才發生的一切，越想越覺得自己太不應該。\n\n明明最希望妳每天都開開心心，卻偏偏是我親手把壞情緒帶到了妳面前。我不想敷衍過去，也不想等時間把這件事沖淡——我想很認真地告訴妳：我知道自己錯在哪裡，也很珍惜妳願意告訴我感受的每一刻。",
-        surpriseDefault: "願意原諒我，真的是妳給過我最溫柔的禮物。\n\n我會把今天學到的細心好好收在口袋裡，下次不再讓妳受同樣的委屈。現在換我聽妳差遣——選幾張妳喜歡的放晴券，讓我馬上開始彌補今天的小遺憾吧。",
+        surpriseDefault: "願意原諒我，真的是妳給過我最溫柔的禮物。\n\n我會把今天學到的細心好好收在口袋裡，下次不再讓妳受同樣的委屈。現在換我聽妳差遣——選一張妳最喜歡的放晴券，讓我馬上開始彌補今天的小遺憾吧。",
         pleas: [
           "「這一次我不找任何理由，錯的人是我，被疼的人應該是妳。」",
           "「如果多點幾次能讓妳心裡舒坦一點，那我樂意一直被妳追著跑。」",
@@ -1877,7 +1877,7 @@
           "「天亮了，我想第一時間把微笑還給妳。」"
         ],
         apologyBody: "對不起，又讓妳因為我而感到失落了。\n\n我一直都知道，妳之所以會生氣，是因為心裡還很在乎我、對我們還有期待。我最怕的不是妳發脾氣，而是有一天妳連生氣都懶得說了。所以我很認真地來向妳低頭，不是為了草草結束這次不愉快，而是因為我真的捨不得妳難過。",
-        surpriseDefault: "謝謝妳把溫柔留給了我，也謝謝妳願意再相信我一次。\n\n未來的日子裡，我想當妳最穩妥的避風港，而不是讓妳起風下雨的原因。挑幾張妳喜歡的補償券吧，無論哪一張，我都會雙手奉上、說到做到。",
+        surpriseDefault: "謝謝妳把溫柔留給了我，也謝謝妳願意再相信我一次。\n\n未來的日子裡，我想當妳最穩妥的避風港，而不是讓妳起風下雨的原因。挑一張妳最喜歡的補償券吧，無論選哪一張，我都會雙手奉上、說到做到。",
         pleas: [
           "「這顆按鈕跑得再快，也快不過我想奔向妳身邊的心情。」",
           "「我發誓不是口頭說說，等等就用行動讓妳看到我的誠意。」",
@@ -2668,6 +2668,12 @@
       Array.from(state.selectedCoupons).forEach(id => {
         if (!validIds.has(id)) state.selectedCoupons.delete(id);
       });
+      // Enforce single selection: keep only one valid selected coupon
+      if (state.selectedCoupons.size > 1) {
+        const firstId = Array.from(state.selectedCoupons)[0];
+        state.selectedCoupons.clear();
+        state.selectedCoupons.add(firstId);
+      }
       // Pre-select the special coupon if provided, else first coupon
       if (state.selectedCoupons.size === 0 && coupons.length > 0) {
         state.selectedCoupons.add(coupons[0].id);
@@ -2679,6 +2685,8 @@
         const selected = state.selectedCoupons.has(c.id);
         const btn = document.createElement("button");
         btn.type = "button";
+        btn.setAttribute("role", "radio");
+        btn.setAttribute("aria-checked", selected ? "true" : "false");
         btn.className = "coupon-ticket" + (c.special ? " special" : "") + (selected ? " selected" : "");
         btn.innerHTML = `
           <div class="coupon-info">
@@ -2691,38 +2699,36 @@
           <span class="coupon-check" aria-hidden="true">✓</span>
         `;
         btn.addEventListener("click", () => {
-          if (state.selectedCoupons.has(c.id)) {
-            state.selectedCoupons.delete(c.id);
-          } else {
+          if (!state.selectedCoupons.has(c.id)) {
+            state.selectedCoupons.clear();
             state.selectedCoupons.add(c.id);
             playChime(783.99, 0.45, 0.055);
+            renderStage3();
           }
-          renderStage3();
         });
         container.appendChild(btn);
       });
     }
 
     function getSelectedCouponObjects() {
-      return getAllCoupons().filter(c => state.selectedCoupons.has(c.id));
+      return getAllCoupons().filter(c => state.selectedCoupons.has(c.id)).slice(0, 1);
     }
 
     function copyReplyText() {
       const chosen = getSelectedCouponObjects();
       if (chosen.length === 0) {
-        showToast("先點選至少一張放晴補償券吧 ❀");
+        showToast("先點選一張放晴補償券吧 ❀");
         return;
       }
       const note = document.getElementById("girlfriendNote").value.trim();
+      const picked = chosen[0];
       const lines = [
         `❀ 放晴信箋回執（${formatTodayZh()}）`,
         `好吧，看在你這麼有誠意的份上，這次就慢慢原諒你啦。`,
         ``,
-        `我選好的補償兌換券：`
+        `我選好的補償兌換券：`,
+        picked.desc ? `【${picked.title}】${picked.desc}` : `【${picked.title}】`
       ];
-      chosen.forEach((c, idx) => {
-        lines.push(c.desc ? `${idx + 1}. 【${c.title}】${c.desc}` : `${idx + 1}. 【${c.title}】`);
-      });
       if (note) {
         lines.push(``);
         lines.push(`順便告訴你：${note}`);
@@ -2736,13 +2742,14 @@
     function generateVoucherImage() {
       const chosen = getSelectedCouponObjects();
       if (chosen.length === 0) {
-        showToast("先點選至少一張放晴補償券吧 ❀");
+        showToast("先點選一張放晴補償券吧 ❀");
         return;
       }
       const note = document.getElementById("girlfriendNote").value.trim();
       const cfg = state.config;
+      const item = chosen[0];
 
-      const W = 900, H = 1180;
+      const W = 900, H = note ? 780 : 660;
       const off = document.createElement("canvas");
       off.width = W;
       off.height = H;
@@ -2766,9 +2773,9 @@
         c.arc(x, y, r, 0, Math.PI * 2);
         c.fill();
       }
-      drawWash(150, 140, 280, "rgba(236, 186, 186, 0.36)");
-      drawWash(760, 980, 320, "rgba(167, 203, 180, 0.36)");
-      drawWash(740, 220, 220, "rgba(251, 228, 193, 0.34)");
+      drawWash(150, 140, 260, "rgba(236, 186, 186, 0.36)");
+      drawWash(760, H - 140, 280, "rgba(167, 203, 180, 0.36)");
+      drawWash(740, 200, 200, "rgba(251, 228, 193, 0.34)");
 
       // Outer subtle border frame
       c.strokeStyle = "rgba(128, 152, 136, 0.34)";
@@ -2793,7 +2800,7 @@
 
       c.fillStyle = "#6C7971";
       c.font = "400 23px 'Noto Serif TC', 'Songti TC', Georgia, serif";
-      c.fillText("謝謝妳願意放晴，以下承諾永久有效", W / 2, 255);
+      c.fillText("謝謝妳願意放晴，這份專屬承諾永久有效", W / 2, 255);
 
       // Divider
       c.strokeStyle = "rgba(196, 158, 152, 0.45)";
@@ -2803,48 +2810,45 @@
       c.lineTo(W - 220, 292);
       c.stroke();
 
-      // Selected Coupons
-      let y = 344;
-      const maxToDraw = chosen.slice(0, 5);
-      maxToDraw.forEach((item) => {
-        c.fillStyle = item.special ? "rgba(252, 238, 236, 0.86)" : "rgba(241, 247, 243, 0.86)";
-        c.strokeStyle = item.special ? "rgba(205, 138, 138, 0.55)" : "rgba(133, 166, 144, 0.48)";
-        c.lineWidth = 1.6;
-        c.setLineDash([8, 6]);
-        roundRectPath(c, 114, y, W - 228, 108, 18);
-        c.fill();
-        c.stroke();
-        c.setLineDash([]);
+      // Featured Single Selected Coupon
+      let y = 342;
+      c.fillStyle = item.special ? "rgba(252, 238, 236, 0.88)" : "rgba(241, 247, 243, 0.88)";
+      c.strokeStyle = item.special ? "rgba(205, 138, 138, 0.55)" : "rgba(133, 166, 144, 0.48)";
+      c.lineWidth = 1.8;
+      c.setLineDash([8, 6]);
+      roundRectPath(c, 114, y, W - 228, 136, 20);
+      c.fill();
+      c.stroke();
+      c.setLineDash([]);
 
-        c.textAlign = "left";
-        c.fillStyle = item.special ? "#B56666" : "#4E725B";
-        c.font = "600 25px 'Noto Serif TC', 'Songti TC', Georgia, serif";
-        c.fillText(`❀  ${item.title}`, 144, y + 44);
+      c.textAlign = "left";
+      c.fillStyle = item.special ? "#B56666" : "#4E725B";
+      c.font = "600 27px 'Noto Serif TC', 'Songti TC', Georgia, serif";
+      c.fillText(`❀  ${item.title}`, 144, y + 50);
 
-        c.fillStyle = "#58665E";
-        c.font = "400 21px 'PingFang TC', 'Noto Sans TC', sans-serif";
-        drawWrappedText(c, item.desc, 144, y + 80, W - 290, 28, 1);
+      c.fillStyle = "#58665E";
+      c.font = "400 21px 'PingFang TC', 'Noto Sans TC', sans-serif";
+      drawWrappedText(c, item.desc || "憑本券隨時有效，立即兌現", 144, y + 90, W - 290, 30, 2);
 
-        y += 124;
-      });
+      y += 160;
 
       // Optional Note
       if (note) {
         c.fillStyle = "rgba(255, 252, 247, 0.92)";
         c.strokeStyle = "rgba(168, 184, 174, 0.4)";
         c.lineWidth = 1.4;
-        roundRectPath(c, 114, y + 10, W - 228, 92, 16);
+        roundRectPath(c, 114, y + 6, W - 228, 96, 16);
         c.fill();
         c.stroke();
 
         c.textAlign = "left";
         c.fillStyle = "#8A968E";
         c.font = "400 19px 'PingFang TC', 'Noto Sans TC', sans-serif";
-        c.fillText("給你的悄悄話：", 142, y + 43);
+        c.fillText("給你的悄悄話：", 142, y + 40);
 
         c.fillStyle = "#3E4A43";
         c.font = "500 22px 'Noto Serif TC', 'Songti TC', Georgia, serif";
-        drawWrappedText(c, note, 142, y + 78, W - 284, 28, 1);
+        drawWrappedText(c, note, 142, y + 76, W - 284, 28, 1);
       }
 
       // Footer Stamp
