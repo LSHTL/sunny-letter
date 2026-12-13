@@ -828,6 +828,16 @@
       box-shadow: 0 6px 18px rgba(196, 125, 125, 0.18);
     }
 
+    .coupon-ticket.recommended {
+      border-color: rgba(206, 162, 98, 0.62);
+      background: linear-gradient(135deg, rgba(255, 249, 236, 0.94), rgba(255, 253, 249, 0.92));
+    }
+
+    .coupon-ticket.recommended.selected {
+      border-color: #c28e48;
+      box-shadow: 0 6px 18px rgba(194, 142, 72, 0.18);
+    }
+
     .coupon-info {
       min-width: 0;
     }
@@ -835,6 +845,7 @@
     .coupon-tag-row {
       display: flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 8px;
       margin-bottom: 3px;
     }
@@ -853,6 +864,18 @@
       background: rgba(216, 149, 149, 0.2);
       color: var(--blush-deep);
       letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    .rec-ribbon {
+      font-size: 11px;
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: rgba(224, 179, 102, 0.24);
+      color: #9c6b27;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
     }
 
     .coupon-desc {
@@ -885,6 +908,11 @@
     .coupon-ticket.special.selected .coupon-check {
       background: var(--blush-deep);
       border-color: var(--blush-deep);
+    }
+
+    .coupon-ticket.recommended.selected .coupon-check {
+      background: #c28e48;
+      border-color: #c28e48;
     }
 
     .reply-box {
@@ -1284,6 +1312,36 @@
     .coupon-edit-row:focus-within {
       border-color: var(--sage);
       box-shadow: 0 0 0 3px rgba(122, 158, 135, 0.12);
+    }
+
+    .coupon-edit-row.is-rec {
+      background: linear-gradient(135deg, rgba(255, 249, 236, 0.96), rgba(255, 253, 248, 0.94));
+      border-color: rgba(206, 162, 98, 0.65);
+    }
+
+    .coupon-star-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 15px;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.18s ease, color 0.18s ease, background 0.18s ease;
+    }
+
+    .coupon-star-btn:hover {
+      background: rgba(224, 179, 102, 0.2);
+      color: #b47b2b;
+      transform: scale(1.1);
+    }
+
+    .coupon-star-btn.active {
+      color: #c78b31;
+      background: rgba(224, 179, 102, 0.22);
     }
 
     .coupon-edit-fields {
@@ -1722,7 +1780,7 @@
           </div>
           <div id="customCouponList" class="coupon-edit-list"></div>
           <div class="cloud-edit-foot">
-            <p class="cloud-edit-hint">這裡的每一張券都會同步到她的第三關補償券清單與憑證小卡。</p>
+            <p class="cloud-edit-hint">點星號 ★ 可標明「✦ 最推薦」補償券（預設：週末放晴約會券），會同步到第三關與憑證小卡。</p>
             <button id="addCouponRowBtn" class="cloud-add-btn" type="button" onclick="addEditorCouponRow()">＋ 新增一張補償券</button>
           </div>
         </div>
@@ -1943,6 +2001,7 @@
        2. State & URL Hash Serialization (UTF-8 Safe Base64)
        ========================================================================= */
     const STORAGE_KEY = "sunny_letter_boyfriend_prefs_v1";
+    const DEFAULT_RECOMMENDED_COUPON_IDX = 3; // 週末放晴約會券
 
     const state = {
       config: {
@@ -1953,6 +2012,7 @@
         special: "",
         clouds: [],
         coupons: null,
+        recCoupon: DEFAULT_RECOMMENDED_COUPON_IDX,
         seed: 0
       },
       stage: 1,
@@ -2106,6 +2166,11 @@
       } else {
         state.config.coupons = null;
       }
+      if (Number.isInteger(data.m)) {
+        state.config.recCoupon = data.m;
+      } else {
+        state.config.recCoupon = Array.isArray(data.q) ? -1 : DEFAULT_RECOMMENDED_COUPON_IDX;
+      }
       state.config.seed = Number.isInteger(data.v) ? (data.v % SEED_THEMES.length + SEED_THEMES.length) % SEED_THEMES.length : 0;
     }
 
@@ -2119,6 +2184,7 @@
         special: "",
         clouds: [],
         coupons: null,
+        recCoupon: DEFAULT_RECOMMENDED_COUPON_IDX,
         seed: 0
       };
 
@@ -2646,7 +2712,13 @@
       const baseCoupons = Array.isArray(state.config.coupons)
         ? state.config.coupons
         : DEFAULT_COUPONS;
-      return list.concat(baseCoupons);
+      const recIdx = Number.isInteger(state.config.recCoupon)
+        ? state.config.recCoupon
+        : (Array.isArray(state.config.coupons) ? -1 : DEFAULT_RECOMMENDED_COUPON_IDX);
+      return list.concat(baseCoupons.map((c, idx) => ({
+        ...c,
+        recommended: idx === recIdx
+      })));
     }
 
     function formatTodayZh() {
@@ -2674,9 +2746,10 @@
         state.selectedCoupons.clear();
         state.selectedCoupons.add(firstId);
       }
-      // Pre-select the special coupon if provided, else first coupon
+      // Pre-select the special coupon if provided, else recommended coupon, else first coupon
       if (state.selectedCoupons.size === 0 && coupons.length > 0) {
-        state.selectedCoupons.add(coupons[0].id);
+        const preferred = coupons.find(c => c.special) || coupons.find(c => c.recommended) || coupons[0];
+        state.selectedCoupons.add(preferred.id);
       }
 
       const container = document.getElementById("couponList");
@@ -2687,12 +2760,15 @@
         btn.type = "button";
         btn.setAttribute("role", "radio");
         btn.setAttribute("aria-checked", selected ? "true" : "false");
-        btn.className = "coupon-ticket" + (c.special ? " special" : "") + (selected ? " selected" : "");
+        btn.className = "coupon-ticket"
+          + (c.special ? " special" : (c.recommended ? " recommended" : ""))
+          + (selected ? " selected" : "");
         btn.innerHTML = `
           <div class="coupon-info">
             <div class="coupon-tag-row">
               <span class="coupon-name">${escapeHtml(c.title)}</span>
               ${c.special ? '<span class="special-ribbon">今日專屬</span>' : ''}
+              ${c.recommended ? '<span class="rec-ribbon">✦ 最推薦</span>' : ''}
             </div>
             ${c.desc ? `<div class="coupon-desc">${escapeHtml(c.desc)}</div>` : ''}
           </div>
@@ -2812,8 +2888,12 @@
 
       // Featured Single Selected Coupon
       let y = 342;
-      c.fillStyle = item.special ? "rgba(252, 238, 236, 0.88)" : "rgba(241, 247, 243, 0.88)";
-      c.strokeStyle = item.special ? "rgba(205, 138, 138, 0.55)" : "rgba(133, 166, 144, 0.48)";
+      c.fillStyle = item.special
+        ? "rgba(252, 238, 236, 0.88)"
+        : (item.recommended ? "rgba(255, 248, 234, 0.92)" : "rgba(241, 247, 243, 0.88)");
+      c.strokeStyle = item.special
+        ? "rgba(205, 138, 138, 0.55)"
+        : (item.recommended ? "rgba(206, 162, 98, 0.62)" : "rgba(133, 166, 144, 0.48)");
       c.lineWidth = 1.8;
       c.setLineDash([8, 6]);
       roundRectPath(c, 114, y, W - 228, 136, 20);
@@ -2822,9 +2902,10 @@
       c.setLineDash([]);
 
       c.textAlign = "left";
-      c.fillStyle = item.special ? "#B56666" : "#4E725B";
+      c.fillStyle = item.special ? "#B56666" : (item.recommended ? "#9C6B27" : "#4E725B");
       c.font = "600 27px 'Noto Serif TC', 'Songti TC', Georgia, serif";
-      c.fillText(`❀  ${item.title}`, 144, y + 50);
+      const badgeSuffix = item.recommended ? "   ✦ 最推薦" : "";
+      c.fillText(`❀  ${item.title}${badgeSuffix}`, 144, y + 50);
 
       c.fillStyle = "#58665E";
       c.font = "400 21px 'PingFang TC', 'Noto Sans TC', sans-serif";
@@ -3540,13 +3621,30 @@
     }
 
     /* --- Custom Coupons Editor --- */
+    let editorRecIdx = DEFAULT_RECOMMENDED_COUPON_IDX;
+
+    function computeCleanedCouponsAndRec() {
+      const cleaned = [];
+      let mappedRec = -1;
+      (Array.isArray(editorCoupons) ? editorCoupons : []).forEach((c, idx) => {
+        if (cleaned.length >= MAX_CUSTOM_COUPONS) return;
+        const title = String((c && c.title) || "").trim().slice(0, 20);
+        const desc = String((c && c.desc) || "").trim().slice(0, 48);
+        if (!title && !desc) return;
+        if (idx === editorRecIdx) mappedRec = cleaned.length;
+        cleaned.push({ title: title || "專屬補償券", desc });
+      });
+      return { cleaned, mappedRec };
+    }
+
     function updateCouponMetaUI() {
       const badgeEl = document.getElementById("customCouponBadge");
       const resetBtn = document.getElementById("resetCouponsBtn");
       const addBtn = document.getElementById("addCouponRowBtn");
-      const validCount = normalizeCouponList(editorCoupons).length;
-      badgeEl.textContent = `共 ${validCount} 張`;
-      resetBtn.style.display = areCouponsEqualToDefault(editorCoupons) ? "none" : "inline-block";
+      const { cleaned, mappedRec } = computeCleanedCouponsAndRec();
+      const isDefaultState = areCouponsEqualToDefault(cleaned) && mappedRec === DEFAULT_RECOMMENDED_COUPON_IDX;
+      badgeEl.textContent = `共 ${cleaned.length} 張`;
+      resetBtn.style.display = isDefaultState ? "none" : "inline-block";
       addBtn.style.display = editorCoupons.length >= MAX_CUSTOM_COUPONS ? "none" : "inline-block";
     }
 
@@ -3561,8 +3659,28 @@
         listEl.appendChild(empty);
       } else {
         editorCoupons.forEach((coupon, idx) => {
+          const isRec = idx === editorRecIdx;
           const row = document.createElement("div");
-          row.className = "coupon-edit-row";
+          row.className = "coupon-edit-row" + (isRec ? " is-rec" : "");
+
+          const starBtn = document.createElement("button");
+          starBtn.type = "button";
+          starBtn.className = "coupon-star-btn" + (isRec ? " active" : "");
+          starBtn.textContent = isRec ? "★" : "☆";
+          starBtn.title = isRec ? "目前為「✦ 最推薦」（再點一次可取消）" : "設為「✦ 最推薦」補償券";
+          starBtn.setAttribute("aria-label", isRec ? `取消第 ${idx + 1} 張的最推薦標記` : `將第 ${idx + 1} 張設為最推薦`);
+          starBtn.addEventListener("click", () => {
+            editorRecIdx = (editorRecIdx === idx) ? -1 : idx;
+            customizerDirty = true;
+            renderCustomCouponEditor();
+            syncCustomizerLive();
+            if (editorRecIdx === idx) {
+              const name = (editorCoupons[idx].title || `第 ${idx + 1} 張補償券`).trim();
+              showToast(`已將「${name}」標明為 ✦ 最推薦`);
+            } else {
+              showToast("已取消最推薦標記");
+            }
+          });
 
           const fields = document.createElement("div");
           fields.className = "coupon-edit-fields";
@@ -3603,6 +3721,11 @@
           delBtn.setAttribute("aria-label", `刪除第 ${idx + 1} 張補償券`);
           delBtn.addEventListener("click", () => {
             editorCoupons.splice(idx, 1);
+            if (editorRecIdx === idx) {
+              editorRecIdx = -1;
+            } else if (editorRecIdx > idx) {
+              editorRecIdx--;
+            }
             customizerDirty = true;
             renderCustomCouponEditor();
             syncCustomizerLive();
@@ -3610,6 +3733,7 @@
 
           fields.appendChild(titleInput);
           fields.appendChild(descInput);
+          row.appendChild(starBtn);
           row.appendChild(fields);
           row.appendChild(delBtn);
           listEl.appendChild(row);
@@ -3634,10 +3758,11 @@
 
     function resetCustomCoupons() {
       editorCoupons = cloneDefaultCoupons();
+      editorRecIdx = DEFAULT_RECOMMENDED_COUPON_IDX;
       customizerDirty = true;
       renderCustomCouponEditor();
       syncCustomizerLive();
-      showToast("已恢復預設 5 張補償兌換券 ❀");
+      showToast("已恢復預設 5 張補償兌換券（最推薦：週末放晴約會券）❀");
     }
 
     /* --- Literary Theme Copy Preview --- */
@@ -3707,6 +3832,9 @@
       editorCoupons = Array.isArray(state.config.coupons)
         ? state.config.coupons.map(c => ({ title: c.title, desc: c.desc }))
         : cloneDefaultCoupons();
+      editorRecIdx = Number.isInteger(state.config.recCoupon)
+        ? state.config.recCoupon
+        : (Array.isArray(state.config.coupons) ? -1 : DEFAULT_RECOMMENDED_COUPON_IDX);
       customizerDirty = false;
       renderCustomCloudEditor();
       renderCustomCouponEditor();
@@ -3773,12 +3901,13 @@
         .map(s => String(s || "").trim().slice(0, 24))
         .filter(Boolean)
         .slice(0, MAX_CUSTOM_CLOUDS);
-      const cleanedCoupons = normalizeCouponList(editorCoupons);
+      const { cleaned: cleanedCoupons, mappedRec } = computeCleanedCouponsAndRec();
       const coupons = areCouponsEqualToDefault(cleanedCoupons)
         ? null
         : cleanedCoupons.map((c, idx) => ({ id: "cc_" + idx, title: c.title, desc: c.desc }));
+      const recCoupon = mappedRec;
       const seed = state.config.seed % SEED_THEMES.length;
-      return { to, from, reason, letter, special, clouds, coupons, seed };
+      return { to, from, reason, letter, special, clouds, coupons, recCoupon, seed };
     }
 
     let latestShareUrl = "";
@@ -3822,6 +3951,11 @@
           if (dIdx >= 0) return dIdx;
           return c.desc ? [c.title, c.desc] : [c.title];
         });
+        if (Number.isInteger(f.recCoupon) && f.recCoupon >= 0) {
+          payload.m = f.recCoupon;
+        }
+      } else if (Number.isInteger(f.recCoupon) && f.recCoupon !== DEFAULT_RECOMMENDED_COUPON_IDX) {
+        payload.m = f.recCoupon;
       }
 
       return payload;
