@@ -1196,6 +1196,7 @@
       outline: none;
     }
 
+    .cloud-edit-roll,
     .cloud-edit-del {
       width: 22px;
       height: 22px;
@@ -1203,11 +1204,21 @@
       border: none;
       background: transparent;
       color: var(--ink-muted);
-      font-size: 14px;
+      font-size: 13px;
       line-height: 1;
       cursor: pointer;
       flex-shrink: 0;
-      transition: background 0.18s ease, color 0.18s ease;
+      transition: background 0.18s ease, color 0.18s ease, transform 0.2s ease;
+    }
+
+    .cloud-edit-del {
+      font-size: 14px;
+    }
+
+    .cloud-edit-roll:hover {
+      background: rgba(122, 158, 135, 0.18);
+      color: var(--sage-deep);
+      transform: rotate(90deg);
     }
 
     .cloud-edit-del:hover {
@@ -1246,18 +1257,146 @@
       border-color: var(--sage);
     }
 
+    .coupon-custom-panel {
+      padding: 12px 13px;
+      border-radius: 14px;
+      background: rgba(248, 243, 232, 0.55);
+      border: 1px solid rgba(196, 176, 146, 0.34);
+    }
+
+    .coupon-edit-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    .coupon-edit-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(182, 168, 148, 0.34);
+    }
+
+    .coupon-edit-row:focus-within {
+      border-color: var(--sage);
+      box-shadow: 0 0 0 3px rgba(122, 158, 135, 0.12);
+    }
+
+    .coupon-edit-fields {
+      flex: 1;
+      min-width: 0;
+      display: grid;
+      grid-template-columns: 0.9fr 1.4fr;
+      gap: 6px;
+    }
+
+    @media (max-width: 460px) {
+      .coupon-edit-fields {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+    }
+
+    .coupon-edit-title,
+    .coupon-edit-desc {
+      width: 100%;
+      min-width: 0;
+      border: 1px solid rgba(168, 184, 174, 0.28);
+      border-radius: 8px;
+      background: #fdfbf7;
+      color: var(--ink);
+      font-size: 12.5px;
+      font-family: inherit;
+      padding: 5px 8px;
+      outline: none;
+    }
+
+    .coupon-edit-title {
+      font-weight: 500;
+    }
+
+    .coupon-edit-title:focus,
+    .coupon-edit-desc:focus {
+      border-color: var(--sage);
+      background: #ffffff;
+    }
+
+    .coupon-empty-note {
+      font-size: 12px;
+      color: var(--ink-muted);
+      text-align: center;
+      padding: 10px 6px;
+      background: rgba(255, 255, 255, 0.65);
+      border-radius: 10px;
+      border: 1px dashed var(--line-strong);
+      margin-top: 8px;
+    }
+
+    .seed-card {
+      border-radius: 14px;
+      background: rgba(248, 231, 229, 0.34);
+      border: 1px solid rgba(212, 166, 166, 0.3);
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
     .seed-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
       padding: 10px 14px;
-      border-radius: 12px;
-      background: rgba(248, 231, 229, 0.36);
-      border: 1px solid rgba(212, 166, 166, 0.28);
-      margin-bottom: 16px;
       font-size: 12.5px;
       color: var(--ink-soft);
+    }
+
+    .seed-preview-box {
+      border-top: 1px dashed rgba(212, 166, 166, 0.35);
+      background: rgba(255, 253, 250, 0.72);
+      padding: 10px 14px 12px;
+      max-height: 215px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12px;
+      line-height: 1.65;
+      color: var(--ink-soft);
+    }
+
+    .seed-preview-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .seed-preview-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #a1676b;
+      letter-spacing: 0.02em;
+    }
+
+    .seed-preview-text {
+      color: var(--ink);
+      white-space: pre-line;
+    }
+
+    .seed-preview-muted {
+      font-size: 11px;
+      color: var(--ink-muted);
+      font-weight: 400;
+    }
+
+    .seed-preview-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      color: var(--ink);
     }
 
     .generated-url-box {
@@ -1549,7 +1688,7 @@
           </div>
           <div id="customCloudList" class="cloud-edit-grid" style="display:none;"></div>
           <div class="cloud-edit-foot">
-            <p id="customCloudHint" class="cloud-edit-hint">打完關鍵詞會自動生成 7 朵小烏雲，按「換一組」可換不同說法。</p>
+            <p id="customCloudHint" class="cloud-edit-hint">打完關鍵詞會自動生成 7 朵；點單朵 ↻ 只隨機換這朵，按「隨機換一組」整組重抽。</p>
             <button id="addCloudRowBtn" class="cloud-add-btn" type="button" onclick="addEditorCloudRow()">＋ 手動新增一朵</button>
           </div>
         </div>
@@ -1565,9 +1704,29 @@
         <input id="cfgSpecial" class="wc-input" type="text" maxlength="44" placeholder="例如：今晚帶妳去吃最愛的抹茶千層＋陪妳散步" />
       </div>
 
-      <div class="seed-row">
-        <span>文藝台詞組合：<strong id="seedBadge">第 1 套（微風花瓣）</strong></span>
-        <button class="btn btn-soft btn-sm" type="button" onclick="rotateSeed()">換一組新鮮台詞</button>
+      <div class="field-group">
+        <div class="coupon-custom-panel">
+          <div class="cloud-custom-head">
+            <label>放晴補償兌換券清單（可自由修改、新增或刪除）</label>
+            <div class="cloud-meta-actions">
+              <span id="customCouponBadge" class="cloud-count-badge">共 5 張</span>
+              <button id="resetCouponsBtn" class="link-reset-btn" type="button" onclick="resetCustomCoupons()" style="display:none;">恢復預設</button>
+            </div>
+          </div>
+          <div id="customCouponList" class="coupon-edit-list"></div>
+          <div class="cloud-edit-foot">
+            <p class="cloud-edit-hint">這裡的每一張券都會同步到她的第三關補償券清單與憑證小卡。</p>
+            <button id="addCouponRowBtn" class="cloud-add-btn" type="button" onclick="addEditorCouponRow()">＋ 新增一張補償券</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="seed-card">
+        <div class="seed-row">
+          <span>文藝台詞組合：<strong id="seedBadge">第 1 套（微風花瓣）</strong></span>
+          <button class="btn btn-soft btn-sm" type="button" onclick="rotateSeed()">換一組新鮮台詞</button>
+        </div>
+        <div id="seedPreviewBox" class="seed-preview-box"></div>
       </div>
 
       <div class="field-group">
@@ -1783,6 +1942,7 @@
         letter: "",
         special: "",
         clouds: [],
+        coupons: null,
         seed: 0
       },
       stage: 1,
@@ -1827,6 +1987,7 @@
         letter: "",
         special: "",
         clouds: [],
+        coupons: null,
         seed: 0
       };
 
@@ -1859,6 +2020,26 @@
           state.config.clouds = Array.isArray(data.c)
             ? data.c.map(s => String(s || "").trim().slice(0, 24)).filter(Boolean).slice(0, 9)
             : [];
+          if (Array.isArray(data.q)) {
+            state.config.coupons = data.q
+              .slice(0, 10)
+              .map((item, idx) => {
+                if (Array.isArray(item)) {
+                  const title = String(item[0] || "").trim().slice(0, 20);
+                  const desc = String(item[1] || "").trim().slice(0, 48);
+                  return (title || desc) ? { id: "cc_" + idx, title: title || "專屬補償券", desc } : null;
+                }
+                if (item && typeof item === "object") {
+                  const title = String(item.title || "").trim().slice(0, 20);
+                  const desc = String(item.desc || "").trim().slice(0, 48);
+                  return (title || desc) ? { id: "cc_" + idx, title: title || "專屬補償券", desc } : null;
+                }
+                return null;
+              })
+              .filter(Boolean);
+          } else {
+            state.config.coupons = null;
+          }
           state.config.seed = Number.isInteger(data.v) ? (data.v % SEED_THEMES.length + SEED_THEMES.length) % SEED_THEMES.length : 0;
         }
       } else {
@@ -2351,7 +2532,10 @@
           special: true
         });
       }
-      return list.concat(DEFAULT_COUPONS);
+      const baseCoupons = Array.isArray(state.config.coupons)
+        ? state.config.coupons
+        : DEFAULT_COUPONS;
+      return list.concat(baseCoupons);
     }
 
     function formatTodayZh() {
@@ -2369,6 +2553,10 @@
       document.getElementById("s3FromName").textContent = `愛妳的 ${cfg.from}`;
 
       const coupons = getAllCoupons();
+      const validIds = new Set(coupons.map(c => c.id));
+      Array.from(state.selectedCoupons).forEach(id => {
+        if (!validIds.has(id)) state.selectedCoupons.delete(id);
+      });
       // Pre-select the special coupon if provided, else first coupon
       if (state.selectedCoupons.size === 0 && coupons.length > 0) {
         state.selectedCoupons.add(coupons[0].id);
@@ -2387,7 +2575,7 @@
               <span class="coupon-name">${escapeHtml(c.title)}</span>
               ${c.special ? '<span class="special-ribbon">今日專屬</span>' : ''}
             </div>
-            <div class="coupon-desc">${escapeHtml(c.desc)}</div>
+            ${c.desc ? `<div class="coupon-desc">${escapeHtml(c.desc)}</div>` : ''}
           </div>
           <span class="coupon-check" aria-hidden="true">✓</span>
         `;
@@ -2422,7 +2610,7 @@
         `我選好的補償兌換券：`
       ];
       chosen.forEach((c, idx) => {
-        lines.push(`${idx + 1}. 【${c.title}】${c.desc}`);
+        lines.push(c.desc ? `${idx + 1}. 【${c.title}】${c.desc}` : `${idx + 1}. 【${c.title}】`);
       });
       if (note) {
         lines.push(``);
@@ -2849,21 +3037,19 @@
         .slice(0, 6);
     }
 
-    function buildCloudsFromKeywordInput(rawInput, roll) {
-      const targetCount = 7;
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = copy[i];
+        copy[i] = copy[j];
+        copy[j] = tmp;
+      }
+      return copy;
+    }
+
+    function buildCloudCandidatesFromKeywords(rawInput) {
       const keywords = parseKeywords(rawInput);
-      const result = [];
-      const seen = new Set();
-
-      const pushUnique = (text) => {
-        const clean = String(text || "").trim().slice(0, 24);
-        if (!clean || seen.has(clean) || result.length >= targetCount) return false;
-        seen.add(clean);
-        result.push(clean);
-        return true;
-      };
-
-      // 1. Collect matching scenario packs for each keyword
       const matchedPacks = [];
       const unmatchedKeywords = [];
       const kwMatchesMap = new Map();
@@ -2880,68 +3066,124 @@
         }
       });
 
-      // 2. Always weave user's actual keywords into clouds so customization feels personal
-      const tplLen = CLOUD_DYNAMIC_TEMPLATES.length;
-      keywords.forEach((kw, kIdx) => {
-        const hasPack = kwMatchesMap.has(kw);
-        const packAlreadyContainsKw = hasPack && kwMatchesMap.get(kw).some(p =>
+      const wovenByKw = new Map();
+      const allWoven = [];
+      keywords.forEach((kw) => {
+        const list = [];
+        if (kw.length >= 8 && kw.length <= 20) {
+          list.push(kw);
+        }
+        const shortKw = kw.length > 10 ? kw.slice(0, 10) : kw;
+        CLOUD_DYNAMIC_TEMPLATES.forEach((tpl) => {
+          list.push(tpl(shortKw).slice(0, 24));
+        });
+        const shuffled = shuffleArray(list);
+        wovenByKw.set(kw, shuffled);
+        allWoven.push(...shuffled);
+      });
+
+      const packLines = shuffleArray(
+        matchedPacks.reduce((acc, p) => acc.concat(p.clouds), [])
+      );
+
+      const themeClouds = getTheme().clouds || [];
+      const universal = shuffleArray(CLOUD_UNIVERSAL_POOL.concat(themeClouds));
+
+      return {
+        keywords,
+        matchedPacks,
+        unmatchedKeywords,
+        kwMatchesMap,
+        wovenByKw,
+        allWoven: shuffleArray(allWoven),
+        packLines,
+        universal
+      };
+    }
+
+    function buildCloudsFromKeywordInput(rawInput) {
+      const targetCount = 7;
+      const cand = buildCloudCandidatesFromKeywords(rawInput);
+      const result = [];
+      const seen = new Set();
+
+      const pushUnique = (text) => {
+        const clean = String(text || "").trim().slice(0, 24);
+        if (!clean || seen.has(clean) || result.length >= targetCount) return false;
+        seen.add(clean);
+        result.push(clean);
+        return true;
+      };
+
+      // 1. Weave user's actual keywords randomly so every keyword feels personal
+      cand.keywords.forEach((kw) => {
+        const hasPack = cand.kwMatchesMap.has(kw);
+        const packAlreadyContainsKw = hasPack && cand.kwMatchesMap.get(kw).some(p =>
           p.clouds.some(c => c.includes(kw))
         );
-
-        // If user entered a descriptive phrase (8-20 chars), include it directly once
-        if (kw.length >= 8 && kw.length <= 20) {
-          pushUnique(kw);
-          return;
-        }
-
-        const shortKw = kw.length > 10 ? kw.slice(0, 10) : kw;
+        const wovenList = cand.wovenByKw.get(kw) || [];
         const slotsForKw = !hasPack
-          ? (keywords.length === 1 ? 3 : 2)
-          : (packAlreadyContainsKw ? (roll % 2 === 1 ? 1 : 0) : 1);
+          ? (cand.keywords.length === 1 ? 3 : 2)
+          : (packAlreadyContainsKw ? (Math.random() < 0.5 ? 1 : 0) : 1);
 
-        for (let s = 0; s < slotsForKw; s++) {
-          const tIdx = (roll * 2 + kIdx * 3 + s) % tplLen;
-          pushUnique(CLOUD_DYNAMIC_TEMPLATES[tIdx](shortKw));
+        let added = 0;
+        for (let i = 0; i < wovenList.length && added < slotsForKw; i++) {
+          if (pushUnique(wovenList[i])) added++;
         }
       });
 
-      // 3. Interleave clouds from matched scenario packs for rich, empathetic variety
-      if (matchedPacks.length > 0) {
-        let round = 0;
-        while (result.length < targetCount && round < 10) {
-          let addedAny = false;
-          for (let pIdx = 0; pIdx < matchedPacks.length && result.length < targetCount; pIdx++) {
-            const list = matchedPacks[pIdx].clouds;
-            const cIdx = (round + roll * 2 + pIdx) % list.length;
-            if (pushUnique(list[cIdx])) addedAny = true;
-          }
-          if (!addedAny) break;
-          round++;
+      // 2. Pull randomly from matched scenario packs
+      for (let i = 0; i < cand.packLines.length && result.length < targetCount; i++) {
+        pushUnique(cand.packLines[i]);
+      }
+
+      // 3. If custom keywords had no scenario pack match, add one more woven variation if room
+      if (cand.unmatchedKeywords.length > 0 && result.length < targetCount - 2) {
+        for (let i = 0; i < cand.allWoven.length && result.length < targetCount - 2; i++) {
+          pushUnique(cand.allWoven[i]);
         }
       }
 
-      // 4. If user entered custom keywords with no scenario pack match, add one more woven variation if room
-      if (unmatchedKeywords.length > 0 && result.length < targetCount - 2) {
-        unmatchedKeywords.forEach((kw, idx) => {
-          if (result.length >= targetCount - 2) return;
-          const shortKw = kw.length > 10 ? kw.slice(0, 10) : kw;
-          const tIdx = (roll * 3 + idx + 4) % tplLen;
-          pushUnique(CLOUD_DYNAMIC_TEMPLATES[tIdx](shortKw));
-        });
-      }
-
-      // 5. Top up remaining slots with gentle universal clouds
-      for (let i = 0; i < CLOUD_UNIVERSAL_POOL.length && result.length < targetCount; i++) {
-        const uIdx = (i + roll * 2) % CLOUD_UNIVERSAL_POOL.length;
-        pushUnique(CLOUD_UNIVERSAL_POOL[uIdx]);
+      // 4. Top up remaining slots with shuffled gentle universal clouds
+      for (let i = 0; i < cand.universal.length && result.length < targetCount; i++) {
+        pushUnique(cand.universal[i]);
       }
 
       return result;
     }
 
+    const MAX_CUSTOM_COUPONS = 10;
+    let editorCoupons = [];
+    let cloudsManuallyEdited = false;
     let customizerDirty = false;
     let cloudKwTimer = null;
     let cloudKwComposing = false;
+
+    function cloneDefaultCoupons() {
+      return DEFAULT_COUPONS.map(c => ({ title: c.title, desc: c.desc }));
+    }
+
+    function normalizeCouponList(list) {
+      return (Array.isArray(list) ? list : [])
+        .map(c => ({
+          title: String((c && c.title) || "").trim().slice(0, 20),
+          desc: String((c && c.desc) || "").trim().slice(0, 48)
+        }))
+        .filter(c => c.title || c.desc)
+        .map(c => ({ title: c.title || "專屬補償券", desc: c.desc }))
+        .slice(0, MAX_CUSTOM_COUPONS);
+    }
+
+    function areCouponsEqualToDefault(list) {
+      const cleaned = normalizeCouponList(list);
+      if (cleaned.length !== DEFAULT_COUPONS.length) return false;
+      for (let i = 0; i < DEFAULT_COUPONS.length; i++) {
+        if (cleaned[i].title !== DEFAULT_COUPONS[i].title || cleaned[i].desc !== DEFAULT_COUPONS[i].desc) {
+          return false;
+        }
+      }
+      return true;
+    }
 
     function syncAddressBarToShareUrl(url) {
       try {
@@ -2954,12 +3196,17 @@
     function syncCustomizerLive(options) {
       const opts = options || {};
       const f = readCustomizerForm();
-      state.config = { ...f, clouds: [...f.clouds] };
+      state.config = {
+        ...f,
+        clouds: [...f.clouds],
+        coupons: Array.isArray(f.coupons) ? f.coupons.map(c => ({ ...c })) : null
+      };
       persistBoyfriendPrefs(f);
 
       renderStage1Content();
       if (state.stage === 2) renderStage2();
       if (state.stage === 3) renderStage3();
+      renderSeedPreview();
 
       const url = buildShareUrlFromForm();
       document.getElementById("generatedUrlBox").textContent = url;
@@ -2981,6 +3228,47 @@
       }
     }
 
+    function randomizeSingleCloud(idx) {
+      if (idx < 0 || idx >= editorClouds.length) return;
+      const kwRaw = document.getElementById("cfgCloudKeywords").value.trim()
+        || document.getElementById("cfgReason").value.trim();
+      const cand = buildCloudCandidatesFromKeywords(kwRaw);
+
+      const allThemeClouds = SEED_THEMES.reduce((acc, t) => acc.concat(t.clouds), []);
+      const prioritizedPool = [
+        ...cand.allWoven,
+        ...cand.packLines,
+        ...cand.universal,
+        ...shuffleArray(allThemeClouds)
+      ];
+
+      const existingSet = new Set(editorClouds.map(s => String(s || "").trim()).filter(Boolean));
+      const freshPool = [];
+      const seenPool = new Set();
+      prioritizedPool.forEach((item) => {
+        const clean = String(item || "").trim().slice(0, 24);
+        if (!clean || seenPool.has(clean) || existingSet.has(clean)) return;
+        seenPool.add(clean);
+        freshPool.push(clean);
+      });
+
+      const pick = freshPool.length > 0
+        ? freshPool[Math.floor(Math.random() * Math.min(freshPool.length, 8))]
+        : null;
+
+      if (!pick) {
+        showToast("目前沒有更多不重複的句型了，可以直接點擊文字自由修改 ☁");
+        return;
+      }
+
+      editorClouds[idx] = pick;
+      cloudsManuallyEdited = true;
+      customizerDirty = true;
+      renderCustomCloudEditor();
+      syncCustomizerLive();
+      showToast(`已隨機更換第 ${idx + 1} 朵小烏雲 ☁`);
+    }
+
     function renderCustomCloudEditor() {
       const listEl = document.getElementById("customCloudList");
       const badgeEl = document.getElementById("customCloudBadge");
@@ -3000,7 +3288,7 @@
         listEl.innerHTML = "";
         badgeEl.textContent = `已自訂 ${validCount} 朵`;
         resetBtn.style.display = "inline-block";
-        if (genBtn) genBtn.textContent = "換一組";
+        if (genBtn) genBtn.textContent = "隨機換一組";
 
         editorClouds.forEach((text, idx) => {
           const item = document.createElement("div");
@@ -3021,8 +3309,19 @@
             editorClouds[idx] = e.target.value;
             const liveCount = editorClouds.map(s => s.trim()).filter(Boolean).length;
             badgeEl.textContent = liveCount > 0 ? `已自訂 ${liveCount} 朵` : "使用預設";
+            cloudsManuallyEdited = true;
             customizerDirty = true;
             syncCustomizerLive();
+          });
+
+          const rollBtn = document.createElement("button");
+          rollBtn.type = "button";
+          rollBtn.className = "cloud-edit-roll";
+          rollBtn.textContent = "↻";
+          rollBtn.title = "只隨機換這朵烏雲";
+          rollBtn.setAttribute("aria-label", `隨機更換第 ${idx + 1} 朵小烏雲`);
+          rollBtn.addEventListener("click", () => {
+            randomizeSingleCloud(idx);
           });
 
           const delBtn = document.createElement("button");
@@ -3033,6 +3332,7 @@
           delBtn.setAttribute("aria-label", `刪除第 ${idx + 1} 朵小烏雲`);
           delBtn.addEventListener("click", () => {
             editorClouds.splice(idx, 1);
+            cloudsManuallyEdited = true;
             customizerDirty = true;
             renderCustomCloudEditor();
             syncCustomizerLive();
@@ -3040,6 +3340,7 @@
 
           item.appendChild(icon);
           item.appendChild(input);
+          item.appendChild(rollBtn);
           item.appendChild(delBtn);
           listEl.appendChild(item);
         });
@@ -3068,24 +3369,34 @@
         }
       }
 
-      editorClouds = buildCloudsFromKeywordInput(raw, cloudGenRoll);
+      const prevSignature = editorClouds.join("|");
+      let nextClouds = buildCloudsFromKeywordInput(raw);
+      // Try once more if random draw happened to produce the exact same order
+      if (prevSignature && nextClouds.join("|") === prevSignature) {
+        nextClouds = buildCloudsFromKeywordInput(raw);
+      }
+
+      editorClouds = nextClouds;
       cloudGenRoll++;
+      cloudsManuallyEdited = false;
       customizerDirty = true;
       renderCustomCloudEditor();
       syncCustomizerLive();
       if (!silent) {
-        showToast("已自動生成 7 朵專屬小烏雲，點任意文字都可微調 ☁");
+        showToast("已隨機生成一組專屬小烏雲，可點單朵 ↻ 只換那一句 ☁");
       }
     }
 
     function scheduleKeywordAutoGen() {
       if (cloudKwTimer) clearTimeout(cloudKwTimer);
       const val = document.getElementById("cfgCloudKeywords").value.trim();
-      if (!val) return;
+      if (!val || cloudsManuallyEdited) return;
       customizerDirty = true;
       cloudKwTimer = setTimeout(() => {
         cloudKwTimer = null;
-        generateCloudsFromKeywords(true);
+        if (!cloudsManuallyEdited) {
+          generateCloudsFromKeywords(true);
+        }
       }, 420);
     }
 
@@ -3095,6 +3406,7 @@
         return;
       }
       editorClouds.push("");
+      cloudsManuallyEdited = true;
       customizerDirty = true;
       renderCustomCloudEditor();
       syncCustomizerLive();
@@ -3108,11 +3420,150 @@
         cloudKwTimer = null;
       }
       editorClouds = [];
+      cloudsManuallyEdited = false;
       document.getElementById("cfgCloudKeywords").value = "";
       customizerDirty = true;
       renderCustomCloudEditor();
       syncCustomizerLive();
       showToast("已恢復使用文藝台詞預設小烏雲 ☁");
+    }
+
+    /* --- Custom Coupons Editor --- */
+    function updateCouponMetaUI() {
+      const badgeEl = document.getElementById("customCouponBadge");
+      const resetBtn = document.getElementById("resetCouponsBtn");
+      const addBtn = document.getElementById("addCouponRowBtn");
+      const validCount = normalizeCouponList(editorCoupons).length;
+      badgeEl.textContent = `共 ${validCount} 張`;
+      resetBtn.style.display = areCouponsEqualToDefault(editorCoupons) ? "none" : "inline-block";
+      addBtn.style.display = editorCoupons.length >= MAX_CUSTOM_COUPONS ? "none" : "inline-block";
+    }
+
+    function renderCustomCouponEditor() {
+      const listEl = document.getElementById("customCouponList");
+      listEl.innerHTML = "";
+
+      if (editorCoupons.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "coupon-empty-note";
+        empty.textContent = "目前清單為空，可按下方「＋ 新增一張補償券」，或僅顯示今日特別加碼券。";
+        listEl.appendChild(empty);
+      } else {
+        editorCoupons.forEach((coupon, idx) => {
+          const row = document.createElement("div");
+          row.className = "coupon-edit-row";
+
+          const fields = document.createElement("div");
+          fields.className = "coupon-edit-fields";
+
+          const titleInput = document.createElement("input");
+          titleInput.type = "text";
+          titleInput.className = "coupon-edit-title";
+          titleInput.maxLength = 20;
+          titleInput.value = coupon.title || "";
+          titleInput.placeholder = `補償券名稱（如：逛街買單券）`;
+          titleInput.setAttribute("aria-label", `第 ${idx + 1} 張補償券名稱`);
+          titleInput.addEventListener("input", (e) => {
+            editorCoupons[idx].title = e.target.value;
+            customizerDirty = true;
+            updateCouponMetaUI();
+            syncCustomizerLive();
+          });
+
+          const descInput = document.createElement("input");
+          descInput.type = "text";
+          descInput.className = "coupon-edit-desc";
+          descInput.maxLength = 48;
+          descInput.value = coupon.desc || "";
+          descInput.placeholder = "兌換說明（選填）";
+          descInput.setAttribute("aria-label", `第 ${idx + 1} 張補償券說明`);
+          descInput.addEventListener("input", (e) => {
+            editorCoupons[idx].desc = e.target.value;
+            customizerDirty = true;
+            updateCouponMetaUI();
+            syncCustomizerLive();
+          });
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "cloud-edit-del";
+          delBtn.textContent = "×";
+          delBtn.title = "刪除這張補償券";
+          delBtn.setAttribute("aria-label", `刪除第 ${idx + 1} 張補償券`);
+          delBtn.addEventListener("click", () => {
+            editorCoupons.splice(idx, 1);
+            customizerDirty = true;
+            renderCustomCouponEditor();
+            syncCustomizerLive();
+          });
+
+          fields.appendChild(titleInput);
+          fields.appendChild(descInput);
+          row.appendChild(fields);
+          row.appendChild(delBtn);
+          listEl.appendChild(row);
+        });
+      }
+
+      updateCouponMetaUI();
+    }
+
+    function addEditorCouponRow() {
+      if (editorCoupons.length >= MAX_CUSTOM_COUPONS) {
+        showToast(`最多可設定 ${MAX_CUSTOM_COUPONS} 張補償兌換券哦`);
+        return;
+      }
+      editorCoupons.push({ title: "", desc: "" });
+      customizerDirty = true;
+      renderCustomCouponEditor();
+      syncCustomizerLive();
+      const titleInputs = document.querySelectorAll("#customCouponList .coupon-edit-title");
+      if (titleInputs.length > 0) titleInputs[titleInputs.length - 1].focus();
+    }
+
+    function resetCustomCoupons() {
+      editorCoupons = cloneDefaultCoupons();
+      customizerDirty = true;
+      renderCustomCouponEditor();
+      syncCustomizerLive();
+      showToast("已恢復預設 5 張補償兌換券 ❀");
+    }
+
+    /* --- Literary Theme Copy Preview --- */
+    function renderSeedPreview() {
+      const box = document.getElementById("seedPreviewBox");
+      if (!box) return;
+      const idx = state.config.seed % SEED_THEMES.length;
+      const theme = SEED_THEMES[idx];
+      const hasCustomClouds = editorClouds.some(s => String(s || "").trim().length > 0);
+      const hasCustomLetter = document.getElementById("cfgLetter").value.trim().length > 0;
+
+      box.innerHTML = `
+        <div class="seed-preview-item">
+          <div class="seed-preview-label">第一關開場標題</div>
+          <div class="seed-preview-text">${escapeHtml(theme.s1Title)}</div>
+        </div>
+        <div class="seed-preview-item">
+          <div class="seed-preview-label">預設小烏雲 ${hasCustomClouds ? '<span class="seed-preview-muted">（目前已自訂小烏雲，將優先顯示自訂內容）</span>' : ''}</div>
+          <div class="seed-preview-text">${escapeHtml(theme.clouds.join(" ／ "))}</div>
+        </div>
+        <div class="seed-preview-item">
+          <div class="seed-preview-label">點散烏雲後的安撫台詞</div>
+          <div class="seed-preview-lines">${theme.reflections.map(line => `<div>${escapeHtml(line)}</div>`).join("")}</div>
+        </div>
+        <div class="seed-preview-item">
+          <div class="seed-preview-label">第二關道歉信正文</div>
+          <div class="seed-preview-text">${escapeHtml(theme.apologyBody)}</div>
+        </div>
+        <div class="seed-preview-item">
+          <div class="seed-preview-label">「還在生氣」逃跑按鈕求饒語</div>
+          <div class="seed-preview-lines">${theme.pleas.map(line => `<div>${escapeHtml(line)}</div>`).join("")}</div>
+        </div>
+        <div class="seed-preview-item">
+          <div class="seed-preview-label">第三關預設留念信 ${hasCustomLetter ? '<span class="seed-preview-muted">（已填專屬心裡話，將優先顯示你的心裡話）</span>' : ''}</div>
+          <div class="seed-preview-text">${escapeHtml(theme.surpriseDefault)}</div>
+        </div>
+      `;
     }
 
     const kwInputEl = document.getElementById("cfgCloudKeywords");
@@ -3141,8 +3592,13 @@
       document.getElementById("cfgLetter").value = state.config.letter;
       document.getElementById("cfgSpecial").value = state.config.special;
       editorClouds = Array.isArray(state.config.clouds) ? [...state.config.clouds] : [];
+      cloudsManuallyEdited = editorClouds.length > 0;
+      editorCoupons = Array.isArray(state.config.coupons)
+        ? state.config.coupons.map(c => ({ title: c.title, desc: c.desc }))
+        : cloneDefaultCoupons();
       customizerDirty = false;
       renderCustomCloudEditor();
+      renderCustomCouponEditor();
       updateSeedBadge();
       updateGeneratedUrl();
       document.getElementById("customizerModal").classList.add("open");
@@ -3175,6 +3631,7 @@
       customizerDirty = true;
       if (p.keywords) {
         document.getElementById("cfgCloudKeywords").value = p.keywords;
+        cloudsManuallyEdited = false;
         generateCloudsFromKeywords(true);
       } else {
         syncCustomizerLive();
@@ -3192,6 +3649,7 @@
     function updateSeedBadge() {
       const idx = state.config.seed % SEED_THEMES.length;
       document.getElementById("seedBadge").textContent = `第 ${idx + 1} 套（${SEED_THEMES[idx].name}）`;
+      renderSeedPreview();
     }
 
     function readCustomizerForm() {
@@ -3204,8 +3662,12 @@
         .map(s => String(s || "").trim().slice(0, 24))
         .filter(Boolean)
         .slice(0, MAX_CUSTOM_CLOUDS);
+      const cleanedCoupons = normalizeCouponList(editorCoupons);
+      const coupons = areCouponsEqualToDefault(cleanedCoupons)
+        ? null
+        : cleanedCoupons.map((c, idx) => ({ id: "cc_" + idx, title: c.title, desc: c.desc }));
       const seed = state.config.seed % SEED_THEMES.length;
-      return { to, from, reason, letter, special, clouds, seed };
+      return { to, from, reason, letter, special, clouds, coupons, seed };
     }
 
     function buildShareUrlFromForm() {
@@ -3215,6 +3677,9 @@
       if (f.letter) payload.l = f.letter;
       if (f.special) payload.p = f.special;
       if (f.clouds && f.clouds.length > 0) payload.c = f.clouds;
+      if (Array.isArray(f.coupons)) {
+        payload.q = f.coupons.map(c => c.desc ? [c.title, c.desc] : [c.title]);
+      }
 
       const encoded = encodePayload(payload);
       const base = window.location.href.split("#")[0].replace(/[?&]edit=1(&|$)/, (m, tail) => tail === "&" ? "?" : "").replace(/\?$/, "");
