@@ -1549,7 +1549,7 @@
           </div>
           <div id="customCloudList" class="cloud-edit-grid" style="display:none;"></div>
           <div class="cloud-edit-foot">
-            <p id="customCloudHint" class="cloud-edit-hint">可輸入 1～多個關鍵詞，重複按「自動生成」可換不同說法。</p>
+            <p id="customCloudHint" class="cloud-edit-hint">打完關鍵詞會自動生成 7 朵小烏雲，按「換一組」可換不同說法。</p>
             <button id="addCloudRowBtn" class="cloud-add-btn" type="button" onclick="addEditorCloudRow()">＋ 手動新增一朵</button>
           </div>
         </div>
@@ -2939,11 +2939,54 @@
       return result;
     }
 
+    let customizerDirty = false;
+    let cloudKwTimer = null;
+    let cloudKwComposing = false;
+
+    function syncAddressBarToShareUrl(url) {
+      try {
+        const parsed = new URL(url, window.location.href);
+        const next = parsed.pathname + parsed.search + parsed.hash;
+        window.history.replaceState(null, "", next);
+      } catch (e) {}
+    }
+
+    function syncCustomizerLive(options) {
+      const opts = options || {};
+      const f = readCustomizerForm();
+      state.config = { ...f, clouds: [...f.clouds] };
+      persistBoyfriendPrefs(f);
+
+      renderStage1Content();
+      if (state.stage === 2) renderStage2();
+      if (state.stage === 3) renderStage3();
+
+      const url = buildShareUrlFromForm();
+      document.getElementById("generatedUrlBox").textContent = url;
+      if (opts.updateUrlBar) {
+        syncAddressBarToShareUrl(url);
+      }
+      return { form: f, url };
+    }
+
+    function ensureCloudsFromKeywordsIfPending() {
+      if (cloudKwTimer) {
+        clearTimeout(cloudKwTimer);
+        cloudKwTimer = null;
+      }
+      const kwVal = document.getElementById("cfgCloudKeywords").value.trim();
+      const hasClouds = editorClouds.some(s => String(s || "").trim().length > 0);
+      if (kwVal && !hasClouds) {
+        generateCloudsFromKeywords(true);
+      }
+    }
+
     function renderCustomCloudEditor() {
       const listEl = document.getElementById("customCloudList");
       const badgeEl = document.getElementById("customCloudBadge");
       const resetBtn = document.getElementById("resetCloudsBtn");
       const addBtn = document.getElementById("addCloudRowBtn");
+      const genBtn = document.getElementById("genCloudsBtn");
       const validCount = editorClouds.map(s => s.trim()).filter(Boolean).length;
 
       if (editorClouds.length === 0) {
@@ -2951,11 +2994,13 @@
         listEl.innerHTML = "";
         badgeEl.textContent = "使用預設";
         resetBtn.style.display = "none";
+        if (genBtn) genBtn.textContent = "自動生成";
       } else {
         listEl.style.display = "grid";
         listEl.innerHTML = "";
         badgeEl.textContent = `已自訂 ${validCount} 朵`;
         resetBtn.style.display = "inline-block";
+        if (genBtn) genBtn.textContent = "換一組";
 
         editorClouds.forEach((text, idx) => {
           const item = document.createElement("div");
@@ -2976,7 +3021,8 @@
             editorClouds[idx] = e.target.value;
             const liveCount = editorClouds.map(s => s.trim()).filter(Boolean).length;
             badgeEl.textContent = liveCount > 0 ? `已自訂 ${liveCount} 朵` : "使用預設";
-            updateGeneratedUrl();
+            customizerDirty = true;
+            syncCustomizerLive();
           });
 
           const delBtn = document.createElement("button");
@@ -2987,8 +3033,9 @@
           delBtn.setAttribute("aria-label", `刪除第 ${idx + 1} 朵小烏雲`);
           delBtn.addEventListener("click", () => {
             editorClouds.splice(idx, 1);
+            customizerDirty = true;
             renderCustomCloudEditor();
-            updateGeneratedUrl();
+            syncCustomizerLive();
           });
 
           item.appendChild(icon);
@@ -3002,6 +3049,10 @@
     }
 
     function generateCloudsFromKeywords(silent) {
+      if (cloudKwTimer) {
+        clearTimeout(cloudKwTimer);
+        cloudKwTimer = null;
+      }
       const kwInput = document.getElementById("cfgCloudKeywords");
       let raw = kwInput.value.trim();
       if (!raw) {
@@ -3019,11 +3070,23 @@
 
       editorClouds = buildCloudsFromKeywordInput(raw, cloudGenRoll);
       cloudGenRoll++;
+      customizerDirty = true;
       renderCustomCloudEditor();
-      updateGeneratedUrl();
+      syncCustomizerLive();
       if (!silent) {
         showToast("已自動生成 7 朵專屬小烏雲，點任意文字都可微調 ☁");
       }
+    }
+
+    function scheduleKeywordAutoGen() {
+      if (cloudKwTimer) clearTimeout(cloudKwTimer);
+      const val = document.getElementById("cfgCloudKeywords").value.trim();
+      if (!val) return;
+      customizerDirty = true;
+      cloudKwTimer = setTimeout(() => {
+        cloudKwTimer = null;
+        generateCloudsFromKeywords(true);
+      }, 420);
     }
 
     function addEditorCloudRow() {
@@ -3032,22 +3095,40 @@
         return;
       }
       editorClouds.push("");
+      customizerDirty = true;
       renderCustomCloudEditor();
-      updateGeneratedUrl();
+      syncCustomizerLive();
       const inputs = document.querySelectorAll("#customCloudList .cloud-edit-input");
       if (inputs.length > 0) inputs[inputs.length - 1].focus();
     }
 
     function resetCustomClouds() {
+      if (cloudKwTimer) {
+        clearTimeout(cloudKwTimer);
+        cloudKwTimer = null;
+      }
       editorClouds = [];
       document.getElementById("cfgCloudKeywords").value = "";
+      customizerDirty = true;
       renderCustomCloudEditor();
-      updateGeneratedUrl();
+      syncCustomizerLive();
       showToast("已恢復使用文藝台詞預設小烏雲 ☁");
     }
 
-    document.getElementById("cfgCloudKeywords").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
+    const kwInputEl = document.getElementById("cfgCloudKeywords");
+    kwInputEl.addEventListener("compositionstart", () => {
+      cloudKwComposing = true;
+    });
+    kwInputEl.addEventListener("compositionend", () => {
+      cloudKwComposing = false;
+      scheduleKeywordAutoGen();
+    });
+    kwInputEl.addEventListener("input", (e) => {
+      if (e.isComposing || cloudKwComposing) return;
+      scheduleKeywordAutoGen();
+    });
+    kwInputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.isComposing && !cloudKwComposing) {
         e.preventDefault();
         generateCloudsFromKeywords();
       }
@@ -3060,14 +3141,25 @@
       document.getElementById("cfgLetter").value = state.config.letter;
       document.getElementById("cfgSpecial").value = state.config.special;
       editorClouds = Array.isArray(state.config.clouds) ? [...state.config.clouds] : [];
+      customizerDirty = false;
       renderCustomCloudEditor();
       updateSeedBadge();
       updateGeneratedUrl();
       document.getElementById("customizerModal").classList.add("open");
     }
 
-    function closeCustomizer() {
-      document.getElementById("customizerModal").classList.remove("open");
+    function closeCustomizer(silent) {
+      const modal = document.getElementById("customizerModal");
+      const wasOpen = modal.classList.contains("open");
+      modal.classList.remove("open");
+      if (wasOpen && customizerDirty) {
+        ensureCloudsFromKeywordsIfPending();
+        syncCustomizerLive({ updateUrlBar: true });
+        customizerDirty = false;
+        if (!silent) {
+          showToast("已套用你的客製修改 ❀");
+        }
+      }
     }
 
     document.getElementById("customizerModal").addEventListener("click", (e) => {
@@ -3080,18 +3172,21 @@
       document.getElementById("cfgReason").value = p.reason;
       document.getElementById("cfgLetter").value = p.letter;
       document.getElementById("cfgSpecial").value = p.special;
+      customizerDirty = true;
       if (p.keywords) {
         document.getElementById("cfgCloudKeywords").value = p.keywords;
         generateCloudsFromKeywords(true);
+      } else {
+        syncCustomizerLive();
       }
-      updateGeneratedUrl();
       showToast("已套用溫柔情境模板與對應小烏雲，可自由微調 ✦");
     }
 
     function rotateSeed() {
       state.config.seed = (state.config.seed + 1) % SEED_THEMES.length;
+      customizerDirty = true;
       updateSeedBadge();
-      updateGeneratedUrl();
+      syncCustomizerLive();
     }
 
     function updateSeedBadge() {
@@ -3131,7 +3226,10 @@
     }
 
     ["cfgTo", "cfgFrom", "cfgReason", "cfgLetter", "cfgSpecial"].forEach(id => {
-      document.getElementById(id).addEventListener("input", updateGeneratedUrl);
+      document.getElementById(id).addEventListener("input", () => {
+        customizerDirty = true;
+        syncCustomizerLive();
+      });
     });
 
     function persistBoyfriendPrefs(f) {
@@ -3141,22 +3239,22 @@
     }
 
     function copyShareUrl() {
-      const f = readCustomizerForm();
-      persistBoyfriendPrefs(f);
-      const url = buildShareUrlFromForm();
-      copyTextToClipboard(url, "專屬放晴連結已複製，快傳給她吧 ❀");
+      ensureCloudsFromKeywordsIfPending();
+      const { url } = syncCustomizerLive({ updateUrlBar: true });
+      customizerDirty = false;
+      copyTextToClipboard(url, "專屬放晴連結已複製，畫面也已同步更新 ❀");
     }
 
     function previewFromCustomizer() {
-      const f = readCustomizerForm();
-      persistBoyfriendPrefs(f);
-      state.config = { ...f, clouds: [...f.clouds] };
+      ensureCloudsFromKeywordsIfPending();
+      syncCustomizerLive({ updateUrlBar: true });
+      customizerDirty = false;
       state.selectedCoupons.clear();
       document.getElementById("voucherPreviewWrap").classList.remove("show");
-      closeCustomizer();
+      closeCustomizer(true);
       goToStage(1);
       renderStage1Content();
-      showToast("已切換為她的專屬視角 ❀");
+      showToast("已套用修改並切換為她的專屬視角 ❀");
     }
 
     /* =========================================================================
@@ -3210,11 +3308,17 @@
        ========================================================================= */
     window.addEventListener("resize", resizeCanvas);
     window.addEventListener("hashchange", () => {
+      if (cloudKwTimer) {
+        clearTimeout(cloudKwTimer);
+        cloudKwTimer = null;
+      }
+      customizerDirty = false;
+      document.getElementById("cfgCloudKeywords").value = "";
       loadInitialConfig();
       state.selectedCoupons.clear();
       document.getElementById("voucherPreviewWrap").classList.remove("show");
       if (window.location.hash !== "#edit") {
-        closeCustomizer();
+        closeCustomizer(true);
         goToStage(1);
         renderStage1Content();
       }
